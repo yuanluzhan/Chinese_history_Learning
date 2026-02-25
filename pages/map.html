@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史地图 - 中国古代历史编年志</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS v4 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'imperial-gold': '#C9A227',
+                        'vermilion': '#C9372C',
+                        'ink-black': '#1A1A1A',
+                        'jade-green': '#2D6E46',
+                        'porcelain-blue': '#1E4A6E',
+                        'gold-accent': '#D4AF37',
+                        'rice-paper': '#F7F3E9',
+                        'warm-gray': '#8B8680',
+                        'light-gray': '#E8E4DC',
+                        'charcoal': '#3D3D3D',
+                        // Dynasty colors
+                        'xia': '#8B7355',
+                        'shang': '#A0522D',
+                        'zhou': '#2D6E46',
+                        'qin': '#2C2C2C',
+                        'han': '#C9372C',
+                        'three-kingdoms': '#4A4A4A',
+                        'jin': '#5C5C5C',
+                        'sui': '#B8860B',
+                        'tang': '#8B0000',
+                        'song': '#7D9B76',
+                        'yuan': '#2F4F4F',
+                        'ming': '#DAA520',
+                        'qing': '#1A3A5C',
+                    },
+                    fontFamily: {
+                        'serif': ['Noto Serif SC', 'serif'],
+                        'sans': ['Noto Sans SC', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom Styles */
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #F7F3E9;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Noto Serif SC', serif;
+        }
+        
+        /* Leaflet Custom Styles */
+        .custom-marker {
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .custom-marker:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+        }
+        
+        .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .leaflet-popup-content {
+            margin: 16px;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+        
+        /* Scrollbar Styling */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #C9A227;
+            border-radius: 3px;
+        }
+        
+        /* Animation Classes */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(100%); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fadeInUp {
+            animation: fadeInUp 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+        }
+        
+        .animate-slideInLeft {
+            animation: slideInLeft 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+        }
+        
+        .animate-slideInUp {
+            animation: slideInUp 0.4s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+        }
+        
+        /* Checkbox Custom Styling */
+        .custom-checkbox {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #C9A227;
+            border-radius: 4px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        
+        .custom-checkbox:checked {
+            background-color: #C9A227;
+        }
+        
+        .custom-checkbox:checked::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 1px;
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+        
+        /* Map Container */
+        #map {
+            height: calc(100vh - 200px);
+            width: 100%;
+            z-index: 1;
+        }
+        
+        /* Sidebar Transition */
+        .sidebar-transition {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Info Panel Transition */
+        .info-panel-transition {
+            transition: transform 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        
+        /* Legend Item */
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            #map {
+                height: calc(100vh - 160px);
+            }
+            
+            .sidebar-mobile {
+                position: fixed;
+                top: 64px;
+                left: 0;
+                height: calc(100vh - 64px);
+                z-index: 40;
+                transform: translateX(-100%);
+            }
+            
+            .sidebar-mobile.open {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-rice-paper min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 h-16 bg-ink-black/95 backdrop-blur-md z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+            <!-- Logo -->
+            <a href="../index.html" class="flex items-center gap-2">
+                <i data-lucide="scroll-text" class="w-6 h-6 text-imperial-gold"></i>
+                <span class="text-imperial-gold font-serif font-bold text-lg">历史编年志</span>
+            </a>
+            
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex items-center gap-8">
+                <a href="../index.html" class="flex items-center gap-2 text-white/80 hover:text-imperial-gold transition-colors">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    <span>首页</span>
+                </a>
+                <a href="timeline.html" class="flex items-center gap-2 text-white/80 hover:text-imperial-gold transition-colors">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <span>时间轴</span>
+                </a>
+                <a href="map.html" class="flex items-center gap-2 text-imperial-gold">
+                    <i data-lucide="map" class="w-4 h-4"></i>
+                    <span>历史地图</span>
+                </a>
+                <a href="dynasties.html" class="flex items-center gap-2 text-white/80 hover:text-imperial-gold transition-colors">
+                    <i data-lucide="crown" class="w-4 h-4"></i>
+                    <span>朝代大全</span>
+                </a>
+                <a href="about.html" class="flex items-center gap-2 text-white/80 hover:text-imperial-gold transition-colors">
+                    <i data-lucide="info" class="w-4 h-4"></i>
+                    <span>关于我们</span>
+                </a>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <button id="mobileMenuBtn" class="md:hidden text-white p-2">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </nav>
+    
+    <!-- Mobile Sidebar -->
+    <div id="mobileSidebar" class="sidebar-mobile fixed top-16 left-0 w-64 h-[calc(100vh-64px)] bg-ink-black z-40 transform -translate-x-full md:hidden">
+        <div class="p-4 flex flex-col gap-4">
+            <a href="../index.html" class="flex items-center gap-3 text-white/80 hover:text-imperial-gold transition-colors py-2">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span>首页</span>
+            </a>
+            <a href="timeline.html" class="flex items-center gap-3 text-white/80 hover:text-imperial-gold transition-colors py-2">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+                <span>时间轴</span>
+            </a>
+            <a href="map.html" class="flex items-center gap-3 text-imperial-gold py-2">
+                <i data-lucide="map" class="w-5 h-5"></i>
+                <span>历史地图</span>
+            </a>
+            <a href="dynasties.html" class="flex items-center gap-3 text-white/80 hover:text-imperial-gold transition-colors py-2">
+                <i data-lucide="crown" class="w-5 h-5"></i>
+                <span>朝代大全</span>
+            </a>
+            <a href="about.html" class="flex items-center gap-3 text-white/80 hover:text-imperial-gold transition-colors py-2">
+                <i data-lucide="info" class="w-5 h-5"></i>
+                <span>关于我们</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Page Header -->
+    <header class="pt-16 bg-ink-black">
+        <div class="max-w-7xl mx-auto px-4 py-8 md:py-12">
+            <div class="text-center animate-fadeInUp">
+                <h1 class="text-3xl md:text-4xl font-bold text-imperial-gold mb-4">历史地图</h1>
+                <p class="text-white/70 text-lg mb-6">探索各朝代都城变迁</p>
+                
+                <!-- Legend -->
+                <div class="flex flex-wrap justify-center gap-4 md:gap-6 mt-6">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #8B7355;"></div>
+                        <span class="text-white/60 text-sm">夏商</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #2D6E46;"></div>
+                        <span class="text-white/60 text-sm">周朝</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #2C2C2C;"></div>
+                        <span class="text-white/60 text-sm">秦朝</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #C9372C;"></div>
+                        <span class="text-white/60 text-sm">汉朝</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #4A4A4A;"></div>
+                        <span class="text-white/60 text-sm">三国</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #5C5C5C;"></div>
+                        <span class="text-white/60 text-sm">晋朝</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #B8860B;"></div>
+                        <span class="text-white/60 text-sm">隋朝</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #8B0000;"></div>
+                        <span class="text-white/60 text-sm">唐朝</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #7D9B76;"></div>
+                        <span class="text-white/60 text-sm">宋朝</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #2F4F4F;"></div>
+                        <span class="text-white/60 text-sm">元朝</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #DAA520;"></div>
+                        <span class="text-white/60 text-sm">明朝</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #1A3A5C;"></div>
+                        <span class="text-white/60 text-sm">清朝</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Main Content Area -->
+    <main class="relative">
+        <!-- Dynasty Filter Sidebar -->
+        <aside id="filterSidebar" class="absolute left-0 top-0 w-72 h-[calc(100vh-200px)] bg-white shadow-xl z-20 transform -translate-x-full md:translate-x-0 sidebar-transition">
+            <div class="h-full flex flex-col">
+                <!-- Sidebar Header -->
+                <div class="p-4 border-b border-light-gray bg-gradient-to-r from-imperial-gold/10 to-transparent">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-serif font-semibold text-ink-black flex items-center gap-2">
+                            <i data-lucide="filter" class="w-5 h-5 text-imperial-gold"></i>
+                            朝代筛选
+                        </h3>
+                        <button id="closeSidebar" class="md:hidden p-1 hover:bg-gray-100 rounded">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Filter Actions -->
+                <div class="p-4 flex gap-2 border-b border-light-gray">
+                    <button id="selectAllBtn" class="flex-1 px-3 py-2 text-sm bg-imperial-gold text-ink-black rounded-lg hover:bg-imperial-gold/80 transition-colors font-medium">
+                        全选
+                    </button>
+                    <button id="deselectAllBtn" class="flex-1 px-3 py-2 text-sm border border-warm-gray text-warm-gray rounded-lg hover:bg-gray-100 transition-colors">
+                        取消全选
+                    </button>
+                </div>
+                
+                <!-- Dynasty List -->
+                <div class="flex-1 overflow-y-auto custom-scrollbar p-4">
+                    <div id="dynastyFilters" class="space-y-3">
+                        <!-- Filters will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Sidebar Footer -->
+                <div class="p-4 border-t border-light-gray bg-gray-50">
+                    <p class="text-xs text-warm-gray text-center">
+                        共 <span id="totalCount" class="font-semibold text-imperial-gold">0</span> 个都城
+                    </p>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Mobile Sidebar Toggle -->
+        <button id="toggleSidebar" class="absolute left-4 top-4 z-10 md:hidden bg-white shadow-lg rounded-full p-3 hover:shadow-xl transition-shadow">
+            <i data-lucide="filter" class="w-5 h-5 text-imperial-gold"></i>
+        </button>
+        
+        <!-- Map Container -->
+        <div class="relative">
+            <div id="map"></div>
+            
+            <!-- Map Controls -->
+            <div class="absolute top-4 right-4 z-[400] flex flex-col gap-2">
+                <button id="resetViewBtn" class="bg-white shadow-lg rounded-lg p-3 hover:shadow-xl transition-all hover:scale-105" title="重置视图">
+                    <i data-lucide="maximize-2" class="w-5 h-5 text-ink-black"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Capital Info Panel -->
+        <div id="infoPanel" class="fixed bottom-0 left-0 right-0 bg-white shadow-[0_-4px_20px_rgba(0,0,0,0.15)] z-30 transform translate-y-full info-panel-transition" style="height: 200px;">
+            <div class="max-w-7xl mx-auto px-4 py-6 h-full">
+                <div class="flex items-start justify-between h-full">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span id="panelDynastyColor" class="w-4 h-4 rounded-full"></span>
+                            <h3 id="panelDynastyName" class="text-2xl font-serif font-bold text-ink-black">--</h3>
+                            <span id="panelPeriod" class="px-3 py-1 bg-light-gray rounded-full text-sm text-warm-gray">--</span>
+                        </div>
+                        <div class="flex items-center gap-6 mb-4">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="map-pin" class="w-5 h-5 text-imperial-gold"></i>
+                                <span class="text-ink-black font-medium">都城：</span>
+                                <span id="panelCapital" class="text-warm-gray">--</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="calendar" class="w-5 h-5 text-imperial-gold"></i>
+                                <span class="text-ink-black font-medium">历时：</span>
+                                <span id="panelDuration" class="text-warm-gray">--</span>
+                            </div>
+                        </div>
+                        <p id="panelDescription" class="text-warm-gray leading-relaxed">点击地图上的标记查看详情</p>
+                    </div>
+                    <button id="closeInfoPanel" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                        <i data-lucide="x" class="w-6 h-6 text-warm-gray"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-ink-black text-white py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Logo & Description -->
+                <div class="md:col-span-1">
+                    <div class="flex items-center gap-2 mb-4">
+                        <i data-lucide="scroll-text" class="w-6 h-6 text-imperial-gold"></i>
+                        <span class="text-imperial-gold font-serif font-bold text-lg">历史编年志</span>
+                    </div>
+                    <p class="text-white/60 text-sm leading-relaxed">
+                        探索中国五千年文明史，从夏朝到清朝，一览历代兴衰更迭。
+                    </p>
+                </div>
+                
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="font-serif font-semibold mb-4 text-imperial-gold">探索</h4>
+                    <ul class="space-y-2">
+                        <li><a href="../index.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">首页</a></li>
+                        <li><a href="timeline.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">时间轴</a></li>
+                        <li><a href="map.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">历史地图</a></li>
+                        <li><a href="dynasties.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">朝代大全</a></li>
+                    </ul>
+                </div>
+                
+                <!-- About -->
+                <div>
+                    <h4 class="font-serif font-semibold mb-4 text-imperial-gold">关于</h4>
+                    <ul class="space-y-2">
+                        <li><a href="about.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">关于我们</a></li>
+                        <li><a href="#" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">联系我们</a></li>
+                        <li><a href="#" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">隐私政策</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Social -->
+                <div>
+                    <h4 class="font-serif font-semibold mb-4 text-imperial-gold">关注我们</h4>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-imperial-gold transition-colors">
+                            <i data-lucide="message-circle" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-imperial-gold transition-colors">
+                            <i data-lucide="video" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-imperial-gold transition-colors">
+                            <i data-lucide="share-2" class="w-5 h-5"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Copyright -->
+            <div class="border-t border-white/10 mt-8 pt-8 text-center">
+                <p class="text-white/40 text-sm">
+                    &copy; 2024 中国古代历史编年志. 保留所有权利.
+                </p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+        
+        // Capital Cities Data
+        const capitalData = [
+            { id: 'xia', dynasty: '夏朝', capital: '安邑(夏县)', period: '约前2070-前1600年', lat: 35.14, lng: 111.22, color: '#8B7355', description: '中国历史上第一个世袭制王朝，由禹建立。' },
+            { id: 'shang', dynasty: '商朝', capital: '殷(安阳)', period: '约前1600-前1046年', lat: 36.10, lng: 114.39, color: '#A0522D', description: '中国第二个朝代，以甲骨文和青铜器闻名。' },
+            { id: 'western-zhou', dynasty: '西周', capital: '镐京(西安)', period: '前1046-前771年', lat: 34.34, lng: 108.94, color: '#2D6E46', description: '周朝的第一阶段，实行分封制，礼乐文化繁荣。' },
+            { id: 'eastern-zhou', dynasty: '东周', capital: '洛邑(洛阳)', period: '前770-前256年', lat: 34.62, lng: 112.45, color: '#2D6E46', description: '周朝的第二阶段，包括春秋和战国时期。' },
+            { id: 'qin', dynasty: '秦朝', capital: '咸阳', period: '前221-前207年', lat: 34.33, lng: 108.71, color: '#2C2C2C', description: '中国历史上第一个大一统王朝，统一文字、度量衡。' },
+            { id: 'western-han', dynasty: '西汉', capital: '长安(西安)', period: '前206-公元8年', lat: 34.34, lng: 108.94, color: '#C9372C', description: '汉朝的第一阶段，丝绸之路开通，国力鼎盛。' },
+            { id: 'eastern-han', dynasty: '东汉', capital: '洛阳', period: '25-220年', lat: 34.62, lng: 112.45, color: '#C9372C', description: '汉朝的第二阶段，科技文化发达，佛教传入。' },
+            { id: 'wei', dynasty: '魏', capital: '洛阳', period: '220-265年', lat: 34.62, lng: 112.45, color: '#4A4A4A', description: '三国时期北方政权，曹操奠基，曹丕建立。' },
+            { id: 'shu', dynasty: '蜀', capital: '成都', period: '221-263年', lat: 30.67, lng: 104.07, color: '#4A4A4A', description: '三国时期西南政权，刘备建立。' },
+            { id: 'wu', dynasty: '吴', capital: '建业(南京)', period: '229-280年', lat: 32.06, lng: 118.78, color: '#4A4A4A', description: '三国时期东南政权，孙权建立。' },
+            { id: 'western-jin', dynasty: '西晋', capital: '洛阳', period: '265-316年', lat: 34.62, lng: 112.45, color: '#5C5C5C', description: '晋朝的第一阶段，短暂统一中国。' },
+            { id: 'eastern-jin', dynasty: '东晋', capital: '建康(南京)', period: '317-420年', lat: 32.06, lng: 118.78, color: '#5C5C5C', description: '晋朝的第二阶段，偏安江南，文化繁荣。' },
+            { id: 'sui', dynasty: '隋朝', capital: '大兴(西安)', period: '581-618年', lat: 34.34, lng: 108.94, color: '#B8860B', description: '结束南北朝分裂，开凿大运河，创立科举制。' },
+            { id: 'tang', dynasty: '唐朝', capital: '长安(西安)', period: '618-907年', lat: 34.34, lng: 108.94, color: '#8B0000', description: '中国历史上的黄金时代，文化繁荣，国力强盛。' },
+            { id: 'northern-song', dynasty: '北宋', capital: '开封', period: '960-1127年', lat: 34.80, lng: 114.31, color: '#7D9B76', description: '宋朝的第一阶段，经济文化高度发达。' },
+            { id: 'southern-song', dynasty: '南宋', capital: '临安(杭州)', period: '1127-1279年', lat: 30.27, lng: 120.15, color: '#7D9B76', description: '宋朝的第二阶段，偏安江南，商业繁荣。' },
+            { id: 'yuan', dynasty: '元朝', capital: '大都(北京)', period: '1271-1368年', lat: 39.90, lng: 116.41, color: '#2F4F4F', description: '由蒙古族建立，疆域辽阔，马可·波罗来华。' },
+            { id: 'ming', dynasty: '明朝', capital: '北京', period: '1368-1644年', lat: 39.90, lng: 116.41, color: '#DAA520', description: '由汉族建立的最后一个大一统王朝，郑和下西洋。' },
+            { id: 'qing', dynasty: '清朝', capital: '北京', period: '1644-1912年', lat: 39.90, lng: 116.41, color: '#1A3A5C', description: '中国最后一个封建王朝，康乾盛世。' }
+        ];
+        
+        // State
+        let map;
+        let markers = {};
+        let activeFilters = new Set(capitalData.map(c => c.id));
+        let selectedCapital = null;
+        
+        // Initialize Map
+        function initMap() {
+            // Create map centered on China
+            map = L.map('map', {
+                center: [35.8617, 104.1954],
+                zoom: 4,
+                minZoom: 3,
+                maxZoom: 10,
+                zoomControl: true
+            });
+            
+            // Add tile layer (CartoDB Voyager - clean, light style)
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+                subdomains: 'abcd',
+                maxZoom: 19
+            }).addTo(map);
+            
+            // Add markers
+            addMarkers();
+            
+            // Update total count
+            document.getElementById('totalCount').textContent = capitalData.length;
+        }
+        
+        // Create custom marker icon
+        function createMarkerIcon(color) {
+            return L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="width: 24px; height: 24px; background-color: ${color}; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.4);"></div>`,
+                iconSize: [24, 24],
+                iconAnchor: [12, 12],
+                popupAnchor: [0, -12]
+            });
+        }
+        
+        // Add markers to map
+        function addMarkers() {
+            capitalData.forEach(capital => {
+                const marker = L.marker([capital.lat, capital.lng], {
+                    icon: createMarkerIcon(capital.color)
+                });
+                
+                // Add popup
+                const popupContent = `
+                    <div class="text-center">
+                        <h4 class="font-serif font-bold text-lg mb-1" style="color: ${capital.color}">${capital.dynasty}</h4>
+                        <p class="text-warm-gray text-sm mb-1">${capital.capital}</p>
+                        <p class="text-xs text-gray-400">${capital.period}</p>
+                    </div>
+                `;
+                
+                marker.bindPopup(popupContent, {
+                    closeButton: true,
+                    className: 'custom-popup'
+                });
+                
+                // Click event
+                marker.on('click', () => {
+                    showInfoPanel(capital);
+                });
+                
+                marker.addTo(map);
+                markers[capital.id] = marker;
+            });
+        }
+        
+        // Update markers visibility based on filters
+        function updateMarkers() {
+            capitalData.forEach(capital => {
+                const marker = markers[capital.id];
+                if (activeFilters.has(capital.id)) {
+                    marker.addTo(map);
+                } else {
+                    marker.removeFrom(map);
+                }
+            });
+            
+            // Update count
+            document.getElementById('totalCount').textContent = activeFilters.size;
+        }
+        
+        // Show info panel
+        function showInfoPanel(capital) {
+            selectedCapital = capital;
+            
+            document.getElementById('panelDynastyColor').style.backgroundColor = capital.color;
+            document.getElementById('panelDynastyName').textContent = capital.dynasty;
+            document.getElementById('panelPeriod').textContent = capital.period;
+            document.getElementById('panelCapital').textContent = capital.capital;
+            document.getElementById('panelDuration').textContent = capital.period;
+            document.getElementById('panelDescription').textContent = capital.description;
+            
+            document.getElementById('infoPanel').classList.remove('translate-y-full');
+        }
+        
+        // Hide info panel
+        function hideInfoPanel() {
+            document.getElementById('infoPanel').classList.add('translate-y-full');
+            selectedCapital = null;
+        }
+        
+        // Create filter checkboxes
+        function createFilters() {
+            const container = document.getElementById('dynastyFilters');
+            container.innerHTML = '';
+            
+            capitalData.forEach(capital => {
+                const filterItem = document.createElement('div');
+                filterItem.className = 'flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer';
+                filterItem.innerHTML = `
+                    <input type="checkbox" class="custom-checkbox" id="filter-${capital.id}" value="${capital.id}" checked>
+                    <div class="w-4 h-4 rounded-full border-2 border-white shadow" style="background-color: ${capital.color};"></div>
+                    <label for="filter-${capital.id}" class="flex-1 cursor-pointer select-none">
+                        <span class="font-medium text-ink-black">${capital.dynasty}</span>
+                        <span class="text-xs text-warm-gray ml-1">${capital.capital}</span>
+                    </label>
+                `;
+                
+                // Click on entire row toggles checkbox
+                filterItem.addEventListener('click', (e) => {
+                    if (e.target.type !== 'checkbox') {
+                        const checkbox = filterItem.querySelector('input[type="checkbox"]');
+                        checkbox.checked = !checkbox.checked;
+                        toggleFilter(capital.id, checkbox.checked);
+                    }
+                });
+                
+                // Checkbox change event
+                const checkbox = filterItem.querySelector('input[type="checkbox"]');
+                checkbox.addEventListener('change', (e) => {
+                    toggleFilter(capital.id, e.target.checked);
+                });
+                
+                container.appendChild(filterItem);
+            });
+        }
+        
+        // Toggle filter
+        function toggleFilter(id, isChecked) {
+            if (isChecked) {
+                activeFilters.add(id);
+            } else {
+                activeFilters.delete(id);
+            }
+            updateMarkers();
+        }
+        
+        // Select all filters
+        function selectAll() {
+            capitalData.forEach(capital => {
+                activeFilters.add(capital.id);
+                document.getElementById(`filter-${capital.id}`).checked = true;
+            });
+            updateMarkers();
+        }
+        
+        // Deselect all filters
+        function deselectAll() {
+            activeFilters.clear();
+            capitalData.forEach(capital => {
+                document.getElementById(`filter-${capital.id}`).checked = false;
+            });
+            updateMarkers();
+        }
+        
+        // Reset map view
+        function resetView() {
+            map.setView([35.8617, 104.1954], 4);
+        }
+        
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('mobileSidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        }
+        
+        // Mobile sidebar toggle
+        function toggleSidebarMobile() {
+            const sidebar = document.getElementById('filterSidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        }
+        
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize map
+            initMap();
+            
+            // Create filters
+            createFilters();
+            
+            // Button event listeners
+            document.getElementById('selectAllBtn').addEventListener('click', selectAll);
+            document.getElementById('deselectAllBtn').addEventListener('click', deselectAll);
+            document.getElementById('resetViewBtn').addEventListener('click', resetView);
+            document.getElementById('closeInfoPanel').addEventListener('click', hideInfoPanel);
+            document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
+            document.getElementById('toggleSidebar').addEventListener('click', toggleSidebarMobile);
+            document.getElementById('closeSidebar').addEventListener('click', toggleSidebarMobile);
+            
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', (e) => {
+                const mobileSidebar = document.getElementById('mobileSidebar');
+                const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+                
+                if (!mobileSidebar.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+                    mobileSidebar.classList.add('-translate-x-full');
+                }
+            });
+            
+            // Re-initialize Lucide icons for dynamically added content
+            lucide.createIcons();
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 768) {
+                document.getElementById('filterSidebar').classList.remove('-translate-x-full');
+            } else {
+                document.getElementById('filterSidebar').classList.add('-translate-x-full');
+            }
+        });
+    </script>
+</body>
+</html>

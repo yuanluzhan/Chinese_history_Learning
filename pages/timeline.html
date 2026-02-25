@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史时间轴 - 中国古代历史编年志</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS v4 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'imperial-yellow': '#C9A227',
+                        'vermilion': '#C9372C',
+                        'ink-black': '#1A1A1A',
+                        'jade-green': '#2D6E46',
+                        'porcelain-blue': '#1E4A6E',
+                        'gold-accent': '#D4AF37',
+                        'rice-paper': '#F7F3E9',
+                        'warm-gray': '#8B8680',
+                        'light-gray': '#E8E4DC',
+                        'charcoal': '#3D3D3D',
+                        // Dynasty colors
+                        'xia-bronze': '#8B7355',
+                        'shang-oracle': '#A0522D',
+                        'zhou-jade': '#2D6E46',
+                        'qin-black': '#2C2C2C',
+                        'han-vermilion': '#C9372C',
+                        'three-gray': '#4A4A4A',
+                        'jin-ink': '#5C5C5C',
+                        'nanbei-amber': '#D4A574',
+                        'sui-gold': '#B8860B',
+                        'tang-red': '#8B0000',
+                        'song-celadon': '#7D9B76',
+                        'yuan-blue': '#2F4F4F',
+                        'ming-yellow': '#DAA520',
+                        'qing-indigo': '#1A3A5C',
+                    },
+                    fontFamily: {
+                        'serif': ['Noto Serif SC', 'serif'],
+                        'sans': ['Noto Sans SC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes backdropFade {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes timelineLine {
+            from {
+                height: 0;
+            }
+            to {
+                height: 100%;
+            }
+        }
+        
+        .animate-fadeInUp {
+            animation: fadeInUp 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+            opacity: 0;
+        }
+        
+        .animate-scaleIn {
+            animation: scaleIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+        
+        .animate-backdropFade {
+            animation: backdropFade 0.3s ease forwards;
+        }
+        
+        /* Timeline line animation */
+        .timeline-line {
+            animation: timelineLine 2s ease-out forwards;
+        }
+        
+        /* Scroll reveal */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s cubic-bezier(0.25, 0.1, 0.25, 1), 
+                        transform 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Dynasty card hover */
+        .dynasty-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .dynasty-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Filter tag active state */
+        .filter-tag {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .filter-tag.active {
+            background-color: #C9A227;
+            color: #1A1A1A;
+        }
+        
+        /* Modal styles */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+        }
+        
+        /* Timeline node pulse */
+        @keyframes nodePulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(201, 162, 39, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(201, 162, 39, 0);
+            }
+        }
+        
+        .timeline-node {
+            animation: nodePulse 2s ease-in-out infinite;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #F7F3E9;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #C9A227;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B8941F;
+        }
+    </style>
+</head>
+<body class="bg-rice-paper font-sans text-ink-black">
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-ink-black/95 backdrop-blur-md border-b border-imperial-yellow/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <a href="../index.html" class="flex items-center space-x-2">
+                    <i data-lucide="scroll-text" class="w-6 h-6 text-imperial-yellow"></i>
+                    <span class="text-imperial-yellow font-serif font-bold text-lg">历史编年志</span>
+                </a>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="../index.html" class="text-gray-300 hover:text-imperial-yellow transition-colors flex items-center space-x-1">
+                        <i data-lucide="home" class="w-4 h-4"></i>
+                        <span>首页</span>
+                    </a>
+                    <a href="timeline.html" class="text-imperial-yellow flex items-center space-x-1">
+                        <i data-lucide="clock" class="w-4 h-4"></i>
+                        <span>时间轴</span>
+                    </a>
+                    <a href="map.html" class="text-gray-300 hover:text-imperial-yellow transition-colors flex items-center space-x-1">
+                        <i data-lucide="map" class="w-4 h-4"></i>
+                        <span>历史地图</span>
+                    </a>
+                    <a href="dynasties.html" class="text-gray-300 hover:text-imperial-yellow transition-colors flex items-center space-x-1">
+                        <i data-lucide="crown" class="w-4 h-4"></i>
+                        <span>朝代大全</span>
+                    </a>
+                    <a href="about.html" class="text-gray-300 hover:text-imperial-yellow transition-colors flex items-center space-x-1">
+                        <i data-lucide="info" class="w-4 h-4"></i>
+                        <span>关于我们</span>
+                    </a>
+                </div>
+                
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuBtn" class="md:hidden text-gray-300 hover:text-imperial-yellow">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-ink-black border-t border-imperial-yellow/20">
+            <div class="px-4 py-4 space-y-3">
+                <a href="../index.html" class="block text-gray-300 hover:text-imperial-yellow py-2">首页</a>
+                <a href="timeline.html" class="block text-imperial-yellow py-2">时间轴</a>
+                <a href="map.html" class="block text-gray-300 hover:text-imperial-yellow py-2">历史地图</a>
+                <a href="dynasties.html" class="block text-gray-300 hover:text-imperial-yellow py-2">朝代大全</a>
+                <a href="about.html" class="block text-gray-300 hover:text-imperial-yellow py-2">关于我们</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Section 1: Page Header -->
+    <section class="pt-24 pb-12 bg-ink-black relative overflow-hidden">
+        <!-- Decorative background pattern -->
+        <div class="absolute inset-0 opacity-5">
+            <div class="absolute top-10 left-10 w-32 h-32 border border-imperial-yellow rounded-full"></div>
+            <div class="absolute bottom-10 right-20 w-48 h-48 border border-imperial-yellow rounded-full"></div>
+            <div class="absolute top-1/2 left-1/4 w-24 h-24 border border-imperial-yellow rounded-full"></div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center">
+                <h1 class="text-4xl md:text-5xl font-serif font-bold text-imperial-yellow mb-4 animate-fadeInUp" style="animation-delay: 0.1s;">
+                    历史时间轴
+                </h1>
+                <p class="text-xl text-gray-400 mb-8 animate-fadeInUp" style="animation-delay: 0.2s;">
+                    探索中华五千年文明史
+                </p>
+                
+                <!-- Dynasty Filter Tags -->
+                <div class="flex flex-wrap justify-center gap-3 animate-fadeInUp" style="animation-delay: 0.3s;">
+                    <button class="filter-tag active px-5 py-2 rounded-full border border-imperial-yellow text-sm font-medium" data-filter="all">
+                        全部
+                    </button>
+                    <button class="filter-tag px-5 py-2 rounded-full border border-imperial-yellow text-imperial-yellow text-sm font-medium hover:bg-imperial-yellow hover:text-ink-black" data-filter="ancient">
+                        上古
+                    </button>
+                    <button class="filter-tag px-5 py-2 rounded-full border border-imperial-yellow text-imperial-yellow text-sm font-medium hover:bg-imperial-yellow hover:text-ink-black" data-filter="medieval">
+                        中古
+                    </button>
+                    <button class="filter-tag px-5 py-2 rounded-full border border-imperial-yellow text-imperial-yellow text-sm font-medium hover:bg-imperial-yellow hover:text-ink-black" data-filter="late">
+                        近古
+                    </button>
+                    <button class="filter-tag px-5 py-2 rounded-full border border-imperial-yellow text-imperial-yellow text-sm font-medium hover:bg-imperial-yellow hover:text-ink-black" data-filter="modern">
+                        近代
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Vertical Timeline -->
+    <section class="py-16 md:py-24 bg-rice-paper relative">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Timeline Container -->
+            <div class="relative">
+                <!-- Central Timeline Line -->
+                <div class="absolute left-1/2 transform -translate-x-1/2 w-1 bg-gradient-to-b from-imperial-yellow via-vermilion to-imperial-yellow h-full rounded-full hidden md:block"></div>
+                
+                <!-- Mobile Timeline Line -->
+                <div class="absolute left-4 w-1 bg-gradient-to-b from-imperial-yellow via-vermilion to-imperial-yellow h-full rounded-full md:hidden"></div>
+                
+                <!-- Dynasty Cards Container -->
+                <div id="timelineCards" class="space-y-12 md:space-y-16">
+                    <!-- Cards will be generated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Dynasty Detail Modal -->
+    <div id="dynastyModal" class="fixed inset-0 z-50 hidden">
+        <!-- Modal Overlay -->
+        <div class="modal-overlay absolute inset-0" id="modalOverlay"></div>
+        
+        <!-- Modal Content -->
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-scaleIn relative">
+                <!-- Close Button -->
+                <button id="closeModal" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors z-10">
+                    <i data-lucide="x" class="w-5 h-5 text-gray-600"></i>
+                </button>
+                
+                <!-- Modal Content Container -->
+                <div id="modalContent">
+                    <!-- Content will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-ink-black text-gray-400 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Logo & Description -->
+                <div class="md:col-span-1">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i data-lucide="scroll-text" class="w-6 h-6 text-imperial-yellow"></i>
+                        <span class="text-imperial-yellow font-serif font-bold text-lg">历史编年志</span>
+                    </div>
+                    <p class="text-sm leading-relaxed">
+                        探索中华五千年文明史，从夏朝到清朝，一览历代兴衰更替。
+                    </p>
+                </div>
+                
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-white font-semibold mb-4">探索</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="../index.html" class="hover:text-imperial-yellow transition-colors">首页</a></li>
+                        <li><a href="timeline.html" class="hover:text-imperial-yellow transition-colors">时间轴</a></li>
+                        <li><a href="map.html" class="hover:text-imperial-yellow transition-colors">历史地图</a></li>
+                        <li><a href="dynasties.html" class="hover:text-imperial-yellow transition-colors">朝代大全</a></li>
+                    </ul>
+                </div>
+                
+                <!-- About -->
+                <div>
+                    <h4 class="text-white font-semibold mb-4">关于</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="about.html" class="hover:text-imperial-yellow transition-colors">关于我们</a></li>
+                        <li><a href="#" class="hover:text-imperial-yellow transition-colors">联系我们</a></li>
+                        <li><a href="#" class="hover:text-imperial-yellow transition-colors">隐私政策</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Resources -->
+                <div>
+                    <h4 class="text-white font-semibold mb-4">资源</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-imperial-yellow transition-colors">历史资料</a></li>
+                        <li><a href="#" class="hover:text-imperial-yellow transition-colors">参考文献</a></li>
+                        <li><a href="#" class="hover:text-imperial-yellow transition-colors">相关链接</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Copyright -->
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-sm">
+                <p>&copy; 2024 中国古代历史编年志. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Dynasty Data
+        const dynasties = [
+            {
+                id: 'xia',
+                name: '夏朝',
+                period: '约前2070-前1600年',
+                startYear: -2070,
+                endYear: -1600,
+                duration: '约470年',
+                capital: '阳城(今河南登封)',
+                category: 'ancient',
+                color: '#8B7355',
+                keyEvents: [
+                    { year: '约前2070', name: '禹建立夏朝', description: '大禹治水成功后，受舜禅让建立夏朝' },
+                    { year: '约前2000', name: '启继位', description: '禹子启继位，开创世袭制' },
+                    { year: '约前1600', name: '夏桀亡国', description: '暴君夏桀被商汤所灭' }
+                ],
+                keyFigures: [
+                    { name: '大禹', title: '夏禹', contribution: '治水有功，建立夏朝' },
+                    { name: '启', title: '夏启', contribution: '开创世袭制度' },
+                    { name: '桀', title: '夏桀', contribution: '暴君，导致夏朝灭亡' }
+                ],
+                overview: '夏朝是中国史书记载的第一个世袭制朝代，标志着中国从原始社会进入奴隶社会。大禹治水的传说流传至今，夏朝的建立奠定了中华文明的基础。'
+            },
+            {
+                id: 'shang',
+                name: '商朝',
+                period: '约前1600-前1046年',
+                startYear: -1600,
+                endYear: -1046,
+                duration: '约554年',
+                capital: '殷(今河南安阳)',
+                category: 'ancient',
+                color: '#A0522D',
+                keyEvents: [
+                    { year: '约前1600', name: '商汤灭夏', description: '商汤在鸣条之战中击败夏桀' },
+                    { year: '约前1300', name: '盘庚迁殷', description: '盘庚迁都至殷，商朝稳定发展' },
+                    { year: '约前1046', name: '牧野之战', description: '周武王伐纣，商朝灭亡' }
+                ],
+                keyFigures: [
+                    { name: '商汤', title: '商汤王', contribution: '灭夏建商，仁德之君' },
+                    { name: '盘庚', title: '盘庚', contribution: '迁都殷，稳定商朝' },
+                    { name: '纣王', title: '商纣王', contribution: '暴君，导致商朝灭亡' }
+                ],
+                overview: '商朝是中国第一个有直接文字记载的朝代，甲骨文和金文的发现证实了商朝的存在。商朝青铜文明高度发达，是中国古代文明的重要阶段。'
+            },
+            {
+                id: 'western-zhou',
+                name: '西周',
+                period: '前1046-前771年',
+                startYear: -1046,
+                endYear: -771,
+                duration: '275年',
+                capital: '镐京(今陕西西安)',
+                category: 'ancient',
+                color: '#2D6E46',
+                keyEvents: [
+                    { year: '前1046', name: '武王伐纣', description: '周武王在牧野之战击败商纣王' },
+                    { year: '前1042', name: '周公制礼', description: '周公旦制定周礼，建立宗法制度' },
+                    { year: '前771', name: '犬戎入侵', description: '犬戎攻破镐京，西周灭亡' }
+                ],
+                keyFigures: [
+                    { name: '周武王', title: '姬发', contribution: '灭商建周，开国之君' },
+                    { name: '周公旦', title: '周公', contribution: '制礼作乐，奠定周制' },
+                    { name: '周幽王', title: '姬宫涅', contribution: '烽火戏诸侯，导致亡国' }
+                ],
+                overview: '西周建立了完善的宗法制度和分封制，周公制礼作乐奠定了中华礼乐文明的基础。西周时期是中国古代政治制度和文化发展的重要阶段。'
+            },
+            {
+                id: 'eastern-zhou',
+                name: '东周',
+                period: '前770-前256年',
+                startYear: -770,
+                endYear: -256,
+                duration: '514年',
+                capital: '洛邑(今河南洛阳)',
+                category: 'ancient',
+                color: '#2D6E46',
+                keyEvents: [
+                    { year: '前770', name: '平王东迁', description: '周平王迁都洛邑，东周开始' },
+                    { year: '前551', name: '孔子诞生', description: '思想家孔子诞生，儒家学派创始人' },
+                    { year: '前221', name: '秦灭六国', description: '秦始皇统一六国，东周正式结束' }
+                ],
+                keyFigures: [
+                    { name: '孔子', title: '孔丘', contribution: '儒家创始人，万世师表' },
+                    { name: '老子', title: '李耳', contribution: '道家创始人，著《道德经》' },
+                    { name: '墨子', title: '墨翟', contribution: '墨家创始人，主张兼爱' }
+                ],
+                overview: '东周分为春秋和战国两个时期，是中国思想文化百家争鸣的黄金时代。儒家、道家、法家等诸子百家在此时期形成，对中国文化产生深远影响。'
+            },
+            {
+                id: 'qin',
+                name: '秦朝',
+                period: '前221-前207年',
+                startYear: -221,
+                endYear: -207,
+                duration: '14年',
+                capital: '咸阳(今陕西咸阳)',
+                category: 'medieval',
+                color: '#2C2C2C',
+                keyEvents: [
+                    { year: '前221', name: '统一六国', description: '秦始皇统一中国，建立中央集权' },
+                    { year: '前214', name: '修筑长城', description: '连接各国长城，修筑万里长城' },
+                    { year: '前210', name: '秦始皇驾崩', description: '秦始皇病逝，秦朝开始衰落' }
+                ],
+                keyFigures: [
+                    { name: '秦始皇', title: '嬴政', contribution: '统一六国，开创帝制' },
+                    { name: '李斯', title: '丞相', contribution: '推行郡县制，统一文字' },
+                    { name: '蒙恬', title: '将军', contribution: '北击匈奴，修筑长城' }
+                ],
+                overview: '秦朝是中国历史上第一个统一的中央集权王朝，秦始皇推行郡县制、统一文字、度量衡，修筑长城和驰道，奠定了中国两千多年政治制度的基本格局。'
+            },
+            {
+                id: 'western-han',
+                name: '西汉',
+                period: '前202-公元8年',
+                startYear: -202,
+                endYear: 8,
+                duration: '210年',
+                capital: '长安(今陕西西安)',
+                category: 'medieval',
+                color: '#C9372C',
+                keyEvents: [
+                    { year: '前202', name: '刘邦称帝', description: '刘邦击败项羽，建立汉朝' },
+                    { year: '前138', name: '张骞出使西域', description: '开辟丝绸之路，促进中西交流' },
+                    { year: '前60', name: '设立西域都护', description: '西域正式纳入汉朝版图' }
+                ],
+                keyFigures: [
+                    { name: '刘邦', title: '汉高祖', contribution: '建立汉朝，开创西汉' },
+                    { name: '汉武帝', title: '刘彻', contribution: '开疆拓土，独尊儒术' },
+                    { name: '张骞', title: '博望侯', contribution: '出使西域，开辟丝路' }
+                ],
+                overview: '西汉是中国历史上强盛的朝代之一，汉武帝时期国力强盛，开辟丝绸之路，独尊儒术，对后世产生深远影响。西汉奠定了汉族的族称和中华文化的基础。'
+            },
+            {
+                id: 'eastern-han',
+                name: '东汉',
+                period: '25-220年',
+                startYear: 25,
+                endYear: 220,
+                duration: '195年',
+                capital: '洛阳(今河南洛阳)',
+                category: 'medieval',
+                color: '#C9372C',
+                keyEvents: [
+                    { year: '25', name: '光武中兴', description: '刘秀建立东汉，实现中兴' },
+                    { year: '73', name: '班超出使西域', description: '班超经营西域，恢复丝路' },
+                    { year: '105', name: '蔡伦改进造纸术', description: '蔡伦改进造纸术，推动文明' }
+                ],
+                keyFigures: [
+                    { name: '刘秀', title: '汉光武帝', contribution: '建立东汉，光武中兴' },
+                    { name: '班超', title: '定远侯', contribution: '出使西域，威震边疆' },
+                    { name: '蔡伦', title: '龙亭侯', contribution: '改进造纸术' }
+                ],
+                overview: '东汉延续了西汉的辉煌，光武中兴使汉朝重新强盛。东汉时期科技文化发达，蔡伦改进造纸术，张衡发明地动仪，佛教传入中国。'
+            },
+            {
+                id: 'three-kingdoms',
+                name: '三国',
+                period: '220-280年',
+                startYear: 220,
+                endYear: 280,
+                duration: '60年',
+                capital: '洛阳/成都/建业',
+                category: 'medieval',
+                color: '#4A4A4A',
+                keyEvents: [
+                    { year: '220', name: '曹丕篡汉', description: '曹丕称帝，建立魏国' },
+                    { year: '221', name: '刘备称帝', description: '刘备在成都称帝，建立蜀汉' },
+                    { year: '229', name: '孙权称帝', description: '孙权在建业称帝，建立吴国' }
+                ],
+                keyFigures: [
+                    { name: '曹操', title: '魏武帝', contribution: '统一北方，奠定曹魏基业' },
+                    { name: '刘备', title: '汉昭烈帝', contribution: '建立蜀汉，仁德之君' },
+                    { name: '孙权', title: '吴大帝', contribution: '建立东吴，据守江东' }
+                ],
+                overview: '三国时期是中国历史上英雄辈出的时代，魏蜀吴三足鼎立，群雄逐鹿。《三国演义》使这一时期的故事广为流传，成为中国文化的重要组成部分。'
+            },
+            {
+                id: 'western-jin',
+                name: '西晋',
+                period: '265-316年',
+                startYear: 265,
+                endYear: 316,
+                duration: '51年',
+                capital: '洛阳(今河南洛阳)',
+                category: 'medieval',
+                color: '#5C5C5C',
+                keyEvents: [
+                    { year: '265', name: '司马炎称帝', description: '司马炎篡魏，建立晋朝' },
+                    { year: '280', name: '晋灭东吴', description: '统一全国，结束三国' },
+                    { year: '291', name: '八王之乱', description: '皇族内乱，国力衰退' }
+                ],
+                keyFigures: [
+                    { name: '司马炎', title: '晋武帝', contribution: '统一三国，建立西晋' },
+                    { name: '王羲之', title: '书圣', contribution: '书法大家，兰亭序作者' },
+                    { name: '陶渊明', title: '诗人', contribution: '田园诗派创始人' }
+                ],
+                overview: '西晋短暂统一了中国，结束了三国鼎立的局面。但八王之乱和永嘉之乱导致西晋迅速衰落，晋室南渡建立东晋。'
+            },
+            {
+                id: 'eastern-jin',
+                name: '东晋',
+                period: '317-420年',
+                startYear: 317,
+                endYear: 420,
+                duration: '103年',
+                capital: '建康(今江苏南京)',
+                category: 'medieval',
+                color: '#5C5C5C',
+                keyEvents: [
+                    { year: '317', name: '司马睿称帝', description: '晋元帝在建康建立东晋' },
+                    { year: '383', name: '淝水之战', description: '东晋以少胜多，击败前秦' },
+                    { year: '420', name: '刘裕篡晋', description: '刘裕建立刘宋，东晋灭亡' }
+                ],
+                keyFigures: [
+                    { name: '王羲之', title: '书圣', contribution: '书法艺术的巅峰' },
+                    { name: '谢安', title: '名士', contribution: '淝水之战的指挥者' },
+                    { name: '顾恺之', title: '画家', contribution: '绘画理论奠基人' }
+                ],
+                overview: '东晋偏安江南，与北方五胡十六国对峙。这一时期玄学兴盛，文学艺术繁荣，王羲之的书法、顾恺之的绘画都达到极高水平。'
+            },
+            {
+                id: 'northern-southern',
+                name: '南北朝',
+                period: '420-589年',
+                startYear: 420,
+                endYear: 589,
+                duration: '169年',
+                capital: '建康/平城/洛阳',
+                category: 'medieval',
+                color: '#D4A574',
+                keyEvents: [
+                    { year: '420', name: '刘宋建立', description: '刘裕建立刘宋，南朝开始' },
+                    { year: '494', name: '孝文帝改革', description: '北魏孝文帝推行汉化改革' },
+                    { year: '577', name: '北周灭北齐', description: '北方重新统一' }
+                ],
+                keyFigures: [
+                    { name: '孝文帝', title: '元宏', contribution: '推行汉化改革' },
+                    { name: '梁武帝', title: '萧衍', contribution: '崇佛，修建大量寺院' },
+                    { name: '祖冲之', title: '科学家', contribution: '计算圆周率，编制大明历' }
+                ],
+                overview: '南北朝时期是中国民族大融合的重要时期，北方少数民族政权逐渐汉化，南方汉族政权保持传统文化。佛教在这一时期广泛传播，石窟艺术兴盛。'
+            },
+            {
+                id: 'sui',
+                name: '隋朝',
+                period: '581-618年',
+                startYear: 581,
+                endYear: 618,
+                duration: '37年',
+                capital: '大兴(今陕西西安)',
+                category: 'late',
+                color: '#B8860B',
+                keyEvents: [
+                    { year: '581', name: '杨坚称帝', description: '杨坚建立隋朝，统一北方' },
+                    { year: '589', name: '隋灭陈朝', description: '统一全国，结束分裂' },
+                    { year: '605', name: '开凿大运河', description: '隋炀帝开凿京杭大运河' }
+                ],
+                keyFigures: [
+                    { name: '隋文帝', title: '杨坚', contribution: '统一全国，开创开皇之治' },
+                    { name: '隋炀帝', title: '杨广', contribution: '开凿大运河，三征高丽' },
+                    { name: '李春', title: '工匠', contribution: '设计建造赵州桥' }
+                ],
+                overview: '隋朝虽然短暂，但意义重大。隋文帝统一全国，结束近三百年的分裂局面。隋炀帝开凿大运河，创立科举制度，为唐朝的繁荣奠定基础。'
+            },
+            {
+                id: 'tang',
+                name: '唐朝',
+                period: '618-907年',
+                startYear: 618,
+                endYear: 907,
+                duration: '289年',
+                capital: '长安(今陕西西安)',
+                category: 'late',
+                color: '#8B0000',
+                keyEvents: [
+                    { year: '618', name: '李渊称帝', description: '唐高祖李渊建立唐朝' },
+                    { year: '627-649', name: '贞观之治', description: '唐太宗治下的盛世' },
+                    { year: '713-741', name: '开元盛世', description: '唐玄宗时期的鼎盛' }
+                ],
+                keyFigures: [
+                    { name: '唐太宗', title: '李世民', contribution: '开创贞观之治' },
+                    { name: '武则天', title: '女皇', contribution: '中国历史上唯一女皇帝' },
+                    { name: '李白', title: '诗仙', contribution: '浪漫主义诗人' }
+                ],
+                overview: '唐朝是中国历史上最强盛的朝代之一，国力强盛，文化繁荣，对外交流频繁。唐诗是中国文学的瑰宝，唐朝的开放包容影响了整个东亚文化圈。'
+            },
+            {
+                id: 'five-dynasties',
+                name: '五代十国',
+                period: '907-979年',
+                startYear: 907,
+                endYear: 979,
+                duration: '72年',
+                capital: '开封/洛阳等',
+                category: 'late',
+                color: '#4A4A4A',
+                keyEvents: [
+                    { year: '907', name: '朱温篡唐', description: '朱温建立后梁，唐朝灭亡' },
+                    { year: '923', name: '后唐建立', description: '李存勖灭后梁，建立后唐' },
+                    { year: '960', name: '北宋建立', description: '赵匡胤建立北宋，统一开始' }
+                ],
+                keyFigures: [
+                    { name: '朱温', title: '梁太祖', contribution: '建立后梁' },
+                    { name: '李存勖', title: '唐庄宗', contribution: '建立后唐' },
+                    { name: '赵匡胤', title: '宋太祖', contribution: '建立北宋' }
+                ],
+                overview: '五代十国是唐末藩镇割据的延续，中原地区先后出现后梁、后唐、后晋、后汉、后周五个朝代，南方则存在十个割据政权。这一时期战乱频繁，但文化艺术仍有发展。'
+            },
+            {
+                id: 'northern-song',
+                name: '北宋',
+                period: '960-1127年',
+                startYear: 960,
+                endYear: 1127,
+                duration: '167年',
+                capital: '开封(今河南开封)',
+                category: 'late',
+                color: '#7D9B76',
+                keyEvents: [
+                    { year: '960', name: '陈桥兵变', description: '赵匡胤黄袍加身，建立北宋' },
+                    { year: '1004', name: '澶渊之盟', description: '宋辽达成和议，边境和平' },
+                    { year: '1069', name: '王安石变法', description: '王安石推行新法改革' }
+                ],
+                keyFigures: [
+                    { name: '赵匡胤', title: '宋太祖', contribution: '建立北宋，杯酒释兵权' },
+                    { name: '王安石', title: '宰相', contribution: '推行变法改革' },
+                    { name: '苏轼', title: '文学家', contribution: '豪放派词人代表' }
+                ],
+                overview: '北宋是中国历史上经济文化高度发达的朝代，商品经济繁荣，科技成就突出。活字印刷术、指南针等发明对世界产生重大影响。宋词达到文学巅峰。'
+            },
+            {
+                id: 'southern-song',
+                name: '南宋',
+                period: '1127-1279年',
+                startYear: 1127,
+                endYear: 1279,
+                duration: '152年',
+                capital: '临安(今浙江杭州)',
+                category: 'late',
+                color: '#7D9B76',
+                keyEvents: [
+                    { year: '1127', name: '靖康之变', description: '金兵攻破开封，北宋灭亡' },
+                    { year: '1141', name: '绍兴和议', description: '宋金达成和议，称臣纳贡' },
+                    { year: '1279', name: '崖山海战', description: '南宋灭亡，元朝统一' }
+                ],
+                keyFigures: [
+                    { name: '岳飞', title: '武将', contribution: '抗金名将，精忠报国' },
+                    { name: '文天祥', title: '忠臣', contribution: '抗元英雄，正气歌作者' },
+                    { name: '陆游', title: '诗人', contribution: '爱国诗人，南宋四大家' }
+                ],
+                overview: '南宋偏安江南，与金朝长期对峙。虽然军事上处于劣势，但经济文化继续发展，海上贸易繁荣，理学兴起，对后世思想产生深远影响。'
+            },
+            {
+                id: 'yuan',
+                name: '元朝',
+                period: '1271-1368年',
+                startYear: 1271,
+                endYear: 1368,
+                duration: '97年',
+                capital: '大都(今北京)',
+                category: 'late',
+                color: '#2F4F4F',
+                keyEvents: [
+                    { year: '1271', name: '忽必烈称帝', description: '忽必烈建立元朝，定都大都' },
+                    { year: '1279', name: '统一全国', description: '灭南宋，统一中国' },
+                    { year: '1280', name: '马可波罗来华', description: '意大利旅行家抵达中国' }
+                ],
+                keyFigures: [
+                    { name: '忽必烈', title: '元世祖', contribution: '建立元朝，统一全国' },
+                    { name: '郭守敬', title: '科学家', contribution: '编制授时历，修建通惠河' },
+                    { name: '关汉卿', title: '戏剧家', contribution: '元曲四大家之首' }
+                ],
+                overview: '元朝是由蒙古族建立的大一统王朝，疆域空前辽阔。元朝实行行省制度，促进民族融合，中外交流频繁。元曲和杂剧在这一时期达到高峰。'
+            },
+            {
+                id: 'ming',
+                name: '明朝',
+                period: '1368-1644年',
+                startYear: 1368,
+                endYear: 1644,
+                duration: '276年',
+                capital: '北京(今北京)',
+                category: 'modern',
+                color: '#DAA520',
+                keyEvents: [
+                    { year: '1368', name: '朱元璋称帝', description: '明太祖建立明朝，定都南京' },
+                    { year: '1405', name: '郑和下西洋', description: '郑和七次远航，宣扬国威' },
+                    { year: '1421', name: '迁都北京', description: '明成祖迁都北京' }
+                ],
+                keyFigures: [
+                    { name: '朱元璋', title: '明太祖', contribution: '建立明朝，洪武之治' },
+                    { name: '郑和', title: '太监', contribution: '七下西洋，航海壮举' },
+                    { name: '王阳明', title: '思想家', contribution: '心学集大成者' }
+                ],
+                overview: '明朝是中国历史上最后一个由汉族建立的大一统王朝。明朝政治制度完善，经济繁荣，文化昌盛。郑和下西洋展示了明朝的强大国力。'
+            },
+            {
+                id: 'qing',
+                name: '清朝',
+                period: '1636-1912年',
+                startYear: 1636,
+                endYear: 1912,
+                duration: '276年',
+                capital: '北京(今北京)',
+                category: 'modern',
+                color: '#1A3A5C',
+                keyEvents: [
+                    { year: '1636', name: '皇太极称帝', description: '皇太极改国号为清' },
+                    { year: '1644', name: '入关定鼎', description: '清军入关，定都北京' },
+                    { year: '1840', name: '鸦片战争', description: '中国近代史开端' }
+                ],
+                keyFigures: [
+                    { name: '康熙帝', title: '玄烨', contribution: '平定三藩，收复台湾' },
+                    { name: '乾隆帝', title: '弘历', contribution: '康乾盛世的顶峰' },
+                    { name: '林则徐', title: '钦差', contribution: '虎门销烟，民族英雄' }
+                ],
+                overview: '清朝是中国历史上最后一个封建王朝，由满族建立。康乾盛世时期国力强盛，疆域辽阔。晚清时期中国逐渐沦为半殖民地半封建社会，1912年清朝灭亡。'
+            }
+        ];
+
+        // Initialize Lucide icons
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+            
+            // Render timeline cards
+            renderTimelineCards('all');
+            
+            // Setup filter tags
+            setupFilterTags();
+            
+            // Setup mobile menu
+            setupMobileMenu();
+            
+            // Setup scroll reveal
+            setupScrollReveal();
+        });
+
+        // Render timeline cards
+        function renderTimelineCards(filter) {
+            const container = document.getElementById('timelineCards');
+            container.innerHTML = '';
+            
+            const filteredDynasties = filter === 'all' 
+                ? dynasties 
+                : dynasties.filter(d => d.category === filter);
+            
+            filteredDynasties.forEach((dynasty, index) => {
+                const isLeft = index % 2 === 0;
+                const card = createDynastyCard(dynasty, isLeft, index);
+                container.appendChild(card);
+            });
+            
+            // Re-initialize Lucide icons for new content
+            lucide.createIcons();
+            
+            // Setup modal triggers
+            setupModalTriggers();
+        }
+
+        // Create dynasty card
+        function createDynastyCard(dynasty, isLeft, index) {
+            const card = document.createElement('div');
+            card.className = `scroll-reveal relative flex items-center ${isLeft ? 'md:flex-row' : 'md:flex-row-reverse'} flex-row`;
+            card.style.transitionDelay = `${index * 100}ms`;
+            
+            const eventsHtml = dynasty.keyEvents.slice(0, 2).map(event => 
+                `<li class="text-sm text-gray-600 flex items-start">
+                    <i data-lucide="calendar" class="w-3 h-3 mr-2 mt-1 flex-shrink-0 text-warm-gray"></i>
+                    <span>${event.name}</span>
+                </li>`
+            ).join('');
+            
+            const figuresHtml = dynasty.keyFigures.slice(0, 2).map(figure => 
+                `<span class="inline-flex items-center px-2 py-1 bg-gray-100 rounded text-xs text-gray-700 mr-2 mb-1">
+                    <i data-lucide="user" class="w-3 h-3 mr-1"></i>
+                    ${figure.name}
+                </span>`
+            ).join('');
+            
+            card.innerHTML = `
+                <!-- Timeline Node -->
+                <div class="absolute left-4 md:left-1/2 transform md:-translate-x-1/2 z-10">
+                    <div class="timeline-node w-4 h-4 rounded-full border-4 border-white" style="background-color: ${dynasty.color}; box-shadow: 0 0 0 4px ${dynasty.color}40;"></div>
+                </div>
+                
+                <!-- Card -->
+                <div class="${isLeft ? 'md:pr-12 md:text-right md:ml-0' : 'md:pl-12 md:text-left md:mr-0'} ml-12 md:w-1/2 w-full">
+                    <div class="dynasty-card bg-white rounded-xl p-6 shadow-md border-t-4 cursor-pointer" 
+                         style="border-top-color: ${dynasty.color};"
+                         data-dynasty-id="${dynasty.id}">
+                        <div class="flex items-center justify-between mb-3 ${isLeft ? 'md:flex-row-reverse' : ''}">
+                            <h3 class="text-xl font-serif font-bold" style="color: ${dynasty.color};">${dynasty.name}</h3>
+                            <span class="text-sm text-warm-gray font-medium">${dynasty.period}</span>
+                        </div>
+                        
+                        <div class="flex items-center text-sm text-gray-600 mb-3 ${isLeft ? 'md:justify-end' : ''}">
+                            <i data-lucide="map-pin" class="w-4 h-4 mr-1 text-warm-gray"></i>
+                            <span>都城: ${dynasty.capital}</span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <p class="text-xs text-warm-gray mb-2">重要事件:</p>
+                            <ul class="space-y-1 ${isLeft ? 'md:text-right' : ''}">
+                                ${eventsHtml}
+                            </ul>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <p class="text-xs text-warm-gray mb-2">代表人物:</p>
+                            <div class="flex flex-wrap ${isLeft ? 'md:justify-end' : ''}">
+                                ${figuresHtml}
+                            </div>
+                        </div>
+                        
+                        <button class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 hover:opacity-90 text-white"
+                                style="background-color: ${dynasty.color};">
+                            <span>查看详情</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Setup filter tags
+        function setupFilterTags() {
+            const tags = document.querySelectorAll('.filter-tag');
+            tags.forEach(tag => {
+                tag.addEventListener('click', function() {
+                    // Remove active class from all tags
+                    tags.forEach(t => t.classList.remove('active'));
+                    // Add active class to clicked tag
+                    this.classList.add('active');
+                    // Filter dynasties
+                    const filter = this.dataset.filter;
+                    renderTimelineCards(filter);
+                });
+            });
+        }
+
+        // Setup modal triggers
+        function setupModalTriggers() {
+            const cards = document.querySelectorAll('.dynasty-card');
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const dynastyId = this.dataset.dynastyId;
+                    const dynasty = dynasties.find(d => d.id === dynastyId);
+                    if (dynasty) {
+                        openModal(dynasty);
+                    }
+                });
+            });
+        }
+
+        // Open modal
+        function openModal(dynasty) {
+            const modal = document.getElementById('dynastyModal');
+            const content = document.getElementById('modalContent');
+            
+            const eventsHtml = dynasty.keyEvents.map(event => 
+                `<div class="flex items-start mb-3">
+                    <div class="flex-shrink-0 w-20 text-sm font-medium" style="color: ${dynasty.color};">${event.year}</div>
+                    <div>
+                        <p class="font-medium text-gray-800">${event.name}</p>
+                        <p class="text-sm text-gray-600">${event.description}</p>
+                    </div>
+                </div>`
+            ).join('');
+            
+            const figuresHtml = dynasty.keyFigures.map(figure => 
+                `<div class="bg-gray-50 rounded-lg p-4">
+                    <div class="flex items-center mb-2">
+                        <i data-lucide="user" class="w-5 h-5 mr-2" style="color: ${dynasty.color};"></i>
+                        <span class="font-medium text-gray-800">${figure.name}</span>
+                        <span class="ml-2 text-xs px-2 py-1 rounded-full text-white" style="background-color: ${dynasty.color};">${figure.title}</span>
+                    </div>
+                    <p class="text-sm text-gray-600">${figure.contribution}</p>
+                </div>`
+            ).join('');
+            
+            content.innerHTML = `
+                <!-- Header -->
+                <div class="relative h-32 rounded-t-xl overflow-hidden" style="background: linear-gradient(135deg, ${dynasty.color} 0%, ${dynasty.color}dd 100%);">
+                    <div class="absolute inset-0 opacity-20">
+                        <div class="absolute top-4 left-4 w-16 h-16 border-2 border-white rounded-full"></div>
+                        <div class="absolute bottom-4 right-8 w-24 h-24 border-2 border-white rounded-full"></div>
+                    </div>
+                    <div class="absolute bottom-6 left-6 text-white">
+                        <h2 class="text-3xl font-serif font-bold mb-1">${dynasty.name}</h2>
+                        <p class="text-white/80">${dynasty.period}</p>
+                    </div>
+                </div>
+                
+                <!-- Body -->
+                <div class="p-6">
+                    <!-- Basic Info -->
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div class="text-center p-3 bg-gray-50 rounded-lg">
+                            <i data-lucide="calendar" class="w-5 h-5 mx-auto mb-1" style="color: ${dynasty.color};"></i>
+                            <p class="text-xs text-gray-500">存续时间</p>
+                            <p class="font-medium text-gray-800">${dynasty.duration}</p>
+                        </div>
+                        <div class="text-center p-3 bg-gray-50 rounded-lg">
+                            <i data-lucide="map-pin" class="w-5 h-5 mx-auto mb-1" style="color: ${dynasty.color};"></i>
+                            <p class="text-xs text-gray-500">都城</p>
+                            <p class="font-medium text-gray-800">${dynasty.capital}</p>
+                        </div>
+                        <div class="text-center p-3 bg-gray-50 rounded-lg">
+                            <i data-lucide="clock" class="w-5 h-5 mx-auto mb-1" style="color: ${dynasty.color};"></i>
+                            <p class="text-xs text-gray-500">历史时期</p>
+                            <p class="font-medium text-gray-800">${getCategoryName(dynasty.category)}</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Overview -->
+                    <div class="mb-6">
+                        <h4 class="text-lg font-serif font-bold text-gray-800 mb-3 flex items-center">
+                            <i data-lucide="book-open" class="w-5 h-5 mr-2" style="color: ${dynasty.color};"></i>
+                            朝代概述
+                        </h4>
+                        <p class="text-gray-600 leading-relaxed">${dynasty.overview}</p>
+                    </div>
+                    
+                    <!-- Key Events -->
+                    <div class="mb-6">
+                        <h4 class="text-lg font-serif font-bold text-gray-800 mb-3 flex items-center">
+                            <i data-lucide="scroll" class="w-5 h-5 mr-2" style="color: ${dynasty.color};"></i>
+                            重要事件
+                        </h4>
+                        <div class="space-y-2">
+                            ${eventsHtml}
+                        </div>
+                    </div>
+                    
+                    <!-- Key Figures -->
+                    <div>
+                        <h4 class="text-lg font-serif font-bold text-gray-800 mb-3 flex items-center">
+                            <i data-lucide="users" class="w-5 h-5 mr-2" style="color: ${dynasty.color};"></i>
+                            重要人物
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            ${figuresHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            
+            // Re-initialize Lucide icons
+            lucide.createIcons();
+        }
+
+        // Get category name
+        function getCategoryName(category) {
+            const names = {
+                'ancient': '上古时期',
+                'medieval': '中古时期',
+                'late': '近古时期',
+                'modern': '近代时期'
+            };
+            return names[category] || category;
+        }
+
+        // Close modal
+        document.getElementById('closeModal').addEventListener('click', closeModal);
+        document.getElementById('modalOverlay').addEventListener('click', closeModal);
+        
+        function closeModal() {
+            const modal = document.getElementById('dynastyModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // Close modal on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Setup mobile menu
+        function setupMobileMenu() {
+            const menuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            
+            menuBtn.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+
+        // Setup scroll reveal
+        function setupScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, {
+                threshold: 0.2,
+                rootMargin: '0px 0px -50px 0px'
+            });
+            
+            // Observe elements with scroll-reveal class
+            const revealElements = document.querySelectorAll('.scroll-reveal');
+            revealElements.forEach(el => observer.observe(el));
+        }
+    </script>
+</body>
+</html>

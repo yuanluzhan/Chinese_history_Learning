@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史时间轴 - 中国古代历史编年志</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./shared/styles.css">
+    <style>
+        .timeline-line { position: absolute; left: 50%; transform: translateX(-50%); width: 4px; height: 100%; background: linear-gradient(to bottom, #C9A227, #C9372C); }
+        .timeline-card { position: relative; width: calc(50% - 40px); }
+        .timeline-card.left { margin-right: auto; margin-left: 0; }
+        .timeline-card.right { margin-left: auto; margin-right: 0; }
+        .timeline-dot { position: absolute; left: 50%; transform: translateX(-50%); width: 20px; height: 20px; border-radius: 50%; border: 4px solid #F7F3E9; }
+        @media (max-width: 768px) {
+            .timeline-line { left: 20px; }
+            .timeline-card { width: calc(100% - 60px); margin-left: 60px !important; }
+            .timeline-dot { left: 20px; }
+        }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; overflow-y: auto; }
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        .modal-content { background: white; border-radius: 16px; max-width: 900px; width: 90%; max-height: 90vh; overflow-y: auto; margin: 20px; }
+        .tab-btn { padding: 8px 16px; border-radius: 8px; transition: all 0.3s; }
+        .tab-btn.active { background: #C9A227; color: #1A1A1A; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="bg-rice-paper text-ink-black font-sans">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 h-16 z-50 bg-[#5C5446]/95 backdrop-blur" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+            <a href="./index.html" class="text-2xl font-bold text-imperial-gold font-serif">历史编年志</a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="./index.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="home" class="w-4 h-4"></i><span>首页</span></a>
+                <a href="./timeline.html" class="text-imperial-gold flex items-center space-x-1"><i data-lucide="clock" class="w-4 h-4"></i><span>时间轴</span></a>
+                <a href="./map.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="map" class="w-4 h-4"></i><span>历史地图</span></a>
+                <a href="./dynasties.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="crown" class="w-4 h-4"></i><span>朝代大全</span></a>
+                <a href="./about.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="info" class="w-4 h-4"></i><span>关于我们</span></a>
+            </div>
+            <button class="md:hidden text-white" id="mobile-menu-btn"><i data-lucide="menu" class="w-6 h-6"></i></button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="fixed inset-0 bg-[#5C5446]/95 z-40 hidden" id="mobile-menu-panel">
+        <div class="flex flex-col items-center justify-center h-full space-y-8">
+            <a href="./index.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="home" class="w-6 h-6"></i><span>首页</span></a>
+            <a href="./timeline.html" class="text-imperial-gold text-2xl flex items-center space-x-2"><i data-lucide="clock" class="w-6 h-6"></i><span>时间轴</span></a>
+            <a href="./map.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="map" class="w-6 h-6"></i><span>历史地图</span></a>
+            <a href="./dynasties.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="crown" class="w-6 h-6"></i><span>朝代大全</span></a>
+            <a href="./about.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="info" class="w-6 h-6"></i><span>关于我们</span></a>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <section class="pt-32 pb-16 px-4" style="background: linear-gradient(135deg, #5C5446 0%, #7A6B5A 100%);">
+        <div class="max-w-7xl mx-auto text-center">
+            <h1 class="text-5xl font-bold text-imperial-gold mb-4 font-serif">历史时间轴</h1>
+            <p class="text-xl text-white/80">探索中华五千年文明史</p>
+            <div class="flex flex-wrap justify-center gap-3 mt-8">
+                <button class="filter-btn active px-4 py-2 rounded-full bg-imperial-gold text-ink-black text-sm font-medium" data-filter="all">全部</button>
+                <button class="filter-btn px-4 py-2 rounded-full bg-white/10 text-white text-sm font-medium hover:bg-white/20" data-filter="ancient">上古</button>
+                <button class="filter-btn px-4 py-2 rounded-full bg-white/10 text-white text-sm font-medium hover:bg-white/20" data-filter="medieval">中古</button>
+                <button class="filter-btn px-4 py-2 rounded-full bg-white/10 text-white text-sm font-medium hover:bg-white/20" data-filter="early-modern">近古</button>
+                <button class="filter-btn px-4 py-2 rounded-full bg-white/10 text-white text-sm font-medium hover:bg-white/20" data-filter="modern">近代</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="py-20 px-4 relative">
+        <div class="max-w-6xl mx-auto relative">
+            <div class="timeline-line"></div>
+
+            <!-- 夏朝 -->
+            <div class="timeline-item mb-16" data-category="ancient" id="xia">
+                <div class="timeline-dot bg-xia" style="top: 24px;"></div>
+                <div class="timeline-card left bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">夏朝</h3>
+                        <span class="px-3 py-1 bg-xia/10 text-xia rounded-full text-sm">约前2070-前1600年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">中国历史上第一个世袭制王朝</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：阳城 → 安邑(今山西夏县)</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：约470年</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">禹建立夏朝</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">启确立世袭制</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">少康中兴</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-xia text-white rounded-lg text-sm hover:opacity-90" data-dynasty="xia">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 商朝 -->
+            <div class="timeline-item mb-16" data-category="ancient" id="shang">
+                <div class="timeline-dot bg-shang" style="top: 24px;"></div>
+                <div class="timeline-card right bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">商朝</h3>
+                        <span class="px-3 py-1 bg-shang/10 text-shang rounded-full text-sm">约前1600-前1046年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">甲骨文诞生，青铜文明高峰</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：亳 → 殷(今河南安阳)</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：约554年</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">商汤灭夏</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">盘庚迁殷</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">甲骨文诞生</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-shang text-white rounded-lg text-sm hover:opacity-90" data-dynasty="shang">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 西周 -->
+            <div class="timeline-item mb-16" data-category="ancient" id="western-zhou">
+                <div class="timeline-dot bg-zhou" style="top: 24px;"></div>
+                <div class="timeline-card left bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">西周</h3>
+                        <span class="px-3 py-1 bg-zhou/10 text-zhou rounded-full text-sm">前1046-前771年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">分封制与礼乐制度的建立</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：镐京(今陕西西安)</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：275年</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">武王伐纣</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">周公制礼作乐</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">成康之治</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-zhou text-white rounded-lg text-sm hover:opacity-90" data-dynasty="western-zhou">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 东周（春秋战国） -->
+            <div class="timeline-item mb-16" data-category="ancient" id="eastern-zhou">
+                <div class="timeline-dot bg-zhou" style="top: 24px;"></div>
+                <div class="timeline-card right bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">东周 <span class="text-lg text-warm-gray">（春秋战国）</span></h3>
+                        <span class="px-3 py-1 bg-zhou/10 text-zhou rounded-full text-sm">前770-前256年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">百家争鸣，诸侯争霸</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：洛邑(今河南洛阳)</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：514年</p>
+                    </div>
+
+                    <!-- 春秋战国子时期 -->
+                    <div class="bg-light-gray/50 rounded-lg p-4 mb-4">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-zhou mb-2 flex items-center"><i data-lucide="sword" class="w-4 h-4 mr-2"></i>春秋时期（前770-前476）</h4>
+                                <p class="text-sm text-warm-gray mb-2">五霸争霸，礼崩乐坏</p>
+                                <div class="flex flex-wrap gap-1">
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">齐桓公</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">晋文公</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">楚庄王</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">秦穆公</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">宋襄公</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-zhou mb-2 flex items-center"><i data-lucide="shield" class="w-4 h-4 mr-2"></i>战国时期（前475-前221）</h4>
+                                <p class="text-sm text-warm-gray mb-2">七雄争霸，变法图强</p>
+                                <div class="flex flex-wrap gap-1">
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">齐</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">楚</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">燕</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">韩</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">赵</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">魏</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">秦</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">平王东迁</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">春秋五霸</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">战国七雄</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">百家争鸣</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">商鞅变法</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-zhou text-white rounded-lg text-sm hover:opacity-90" data-dynasty="eastern-zhou">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 秦朝 -->
+            <div class="timeline-item mb-16" data-category="ancient" id="qin">
+                <div class="timeline-dot bg-qin" style="top: 24px;"></div>
+                <div class="timeline-card left bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">秦朝</h3>
+                        <span class="px-3 py-1 bg-qin/10 text-qin rounded-full text-sm">前221-前207年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">中国历史上第一个大一统中央集权王朝</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：咸阳(今陕西咸阳)</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：14年</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">统一六国</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">统一文字度量衡</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">修筑长城</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">焚书坑儒</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-qin text-white rounded-lg text-sm hover:opacity-90" data-dynasty="qin">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 西汉 -->
+            <div class="timeline-item mb-16" data-category="ancient" id="western-han">
+                <div class="timeline-dot bg-han" style="top: 24px;"></div>
+                <div class="timeline-card right bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">西汉</h3>
+                        <span class="px-3 py-1 bg-han/10 text-han rounded-full text-sm">前202-公元8年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">汉武盛世，丝绸之路开通</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：长安(今陕西西安)</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：210年</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">刘邦称帝</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">文景之治</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">汉武盛世</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">丝绸之路</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-han text-white rounded-lg text-sm hover:opacity-90" data-dynasty="western-han">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 东汉 -->
+            <div class="timeline-item mb-16" data-category="ancient" id="eastern-han">
+                <div class="timeline-dot bg-han" style="top: 24px;"></div>
+                <div class="timeline-card left bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">东汉</h3>
+                        <span class="px-3 py-1 bg-han/10 text-han rounded-full text-sm">25-220年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">光武中兴，科技文化繁荣</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：洛阳(今河南洛阳)</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：195年</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">光武中兴</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">蔡伦造纸</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">黄巾起义</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">三国鼎立</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-han text-white rounded-lg text-sm hover:opacity-90" data-dynasty="eastern-han">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 三国 -->
+            <div class="timeline-item mb-16" data-category="medieval" id="sanguo">
+                <div class="timeline-dot bg-sanguo" style="top: 24px;"></div>
+                <div class="timeline-card right bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">三国</h3>
+                        <span class="px-3 py-1 bg-sanguo/10 text-sanguo rounded-full text-sm">220-280年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">魏蜀吴三国鼎立，英雄辈出</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：洛阳/成都/建业</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：60年</p>
+                    </div>
+
+                    <!-- 三国详情 -->
+                    <div class="bg-light-gray/50 rounded-lg p-4 mb-4">
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <div class="text-center">
+                                <div class="w-10 h-10 bg-wei rounded-full mx-auto mb-2 flex items-center justify-center text-white font-bold">魏</div>
+                                <p class="text-sm font-semibold">曹魏</p>
+                                <p class="text-xs text-warm-gray">220-265年</p>
+                                <p class="text-xs text-warm-gray">曹丕 · 洛阳</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-10 h-10 bg-shu rounded-full mx-auto mb-2 flex items-center justify-center text-white font-bold">蜀</div>
+                                <p class="text-sm font-semibold">蜀汉</p>
+                                <p class="text-xs text-warm-gray">221-263年</p>
+                                <p class="text-xs text-warm-gray">刘备 · 成都</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-10 h-10 bg-wu rounded-full mx-auto mb-2 flex items-center justify-center text-white font-bold">吴</div>
+                                <p class="text-sm font-semibold">东吴</p>
+                                <p class="text-xs text-warm-gray">229-280年</p>
+                                <p class="text-xs text-warm-gray">孙权 · 建业</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">赤壁之战</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">三国鼎立</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">诸葛亮北伐</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">司马代魏</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-sanguo text-white rounded-lg text-sm hover:opacity-90" data-dynasty="sanguo">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 西晋 -->
+            <div class="timeline-item mb-16" data-category="medieval" id="western-jin">
+                <div class="timeline-dot bg-jin" style="top: 24px;"></div>
+                <div class="timeline-card left bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">西晋</h3>
+                        <span class="px-3 py-1 bg-jin/10 text-jin rounded-full text-sm">265-316年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">短暂统一，八王之乱</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：洛阳(今河南洛阳)</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：51年</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">司马炎称帝</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">三分归晋</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">八王之乱</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">永嘉之乱</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-jin text-white rounded-lg text-sm hover:opacity-90" data-dynasty="western-jin">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 东晋十六国 -->
+            <div class="timeline-item mb-16" data-category="medieval" id="eastern-jin">
+                <div class="timeline-dot bg-jin" style="top: 24px;"></div>
+                <div class="timeline-card right bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">东晋 <span class="text-lg text-warm-gray">& 十六国</span></h3>
+                        <span class="px-3 py-1 bg-jin/10 text-jin rounded-full text-sm">317-420年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">衣冠南渡，南北对峙</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：建康(今江苏南京)</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：103年</p>
+                    </div>
+
+                    <!-- 十六国说明 -->
+                    <div class="bg-light-gray/50 rounded-lg p-4 mb-4">
+                        <h4 class="font-semibold text-jin mb-2">十六国时期（304-439年）</h4>
+                        <p class="text-sm text-warm-gray mb-2">北方少数民族建立的政权</p>
+                        <div class="flex flex-wrap gap-1">
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">前赵</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">后赵</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">前秦</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">后秦</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">南凉</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">北凉</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">西凉</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">前燕</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">后燕</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">南燕</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">北燕</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">成汉</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">夏</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">代</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">冉魏</span>
+                            <span class="px-2 py-0.5 bg-white rounded text-xs">西秦</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">衣冠南渡</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">淝水之战</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">王导辅政</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">东晋北伐</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-jin text-white rounded-lg text-sm hover:opacity-90" data-dynasty="eastern-jin">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 南北朝 -->
+            <div class="timeline-item mb-16" data-category="medieval" id="nanbeichao">
+                <div class="timeline-dot bg-nanbeichao" style="top: 24px;"></div>
+                <div class="timeline-card left bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">南北朝</h3>
+                        <span class="px-3 py-1 bg-nanbeichao/10 text-nanbeichao rounded-full text-sm">420-589年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">南北对峙，民族大融合</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：建康/平城/洛阳/邺城/长安</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：169年</p>
+                    </div>
+
+                    <!-- 南北朝详情 -->
+                    <div class="bg-light-gray/50 rounded-lg p-4 mb-4">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-nanbeichao mb-2">南朝（420-589）</h4>
+                                <div class="space-y-1 text-sm">
+                                    <p><span class="font-medium">宋</span>（420-479）刘裕</p>
+                                    <p><span class="font-medium">齐</span>（479-502）萧道成</p>
+                                    <p><span class="font-medium">梁</span>（502-557）萧衍</p>
+                                    <p><span class="font-medium">陈</span>（557-589）陈霸先</p>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-nanbeichao mb-2">北朝（386-581）</h4>
+                                <div class="space-y-1 text-sm">
+                                    <p><span class="font-medium">北魏</span>（386-534）拓跋珪</p>
+                                    <p><span class="font-medium">东魏</span>（534-550）元善见</p>
+                                    <p><span class="font-medium">西魏</span>（535-557）元宝炬</p>
+                                    <p><span class="font-medium">北齐</span>（550-577）高洋</p>
+                                    <p><span class="font-medium">北周</span>（557-581）宇文觉</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">孝文帝改革</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">均田制</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">府兵制</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">佛教兴盛</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-nanbeichao text-white rounded-lg text-sm hover:opacity-90" data-dynasty="nanbeichao">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 隋朝 -->
+            <div class="timeline-item mb-16" data-category="medieval" id="sui">
+                <div class="timeline-dot bg-sui" style="top: 24px;"></div>
+                <div class="timeline-card right bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">隋朝</h3>
+                        <span class="px-3 py-1 bg-sui/10 text-sui rounded-full text-sm">581-618年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">统一南北，开创科举</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：大兴(今陕西西安)</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：37年</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">杨坚称帝</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">统一南北</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">开凿大运河</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">创立科举</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-sui text-white rounded-lg text-sm hover:opacity-90" data-dynasty="sui">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 唐朝 -->
+            <div class="timeline-item mb-16" data-category="medieval" id="tang">
+                <div class="timeline-dot bg-tang" style="top: 24px;"></div>
+                <div class="timeline-card left bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">唐朝</h3>
+                        <span class="px-3 py-1 bg-tang/10 text-tang rounded-full text-sm">618-907年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">盛世华章，万邦来朝</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：长安(今陕西西安)</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：289年</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">贞观之治</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">开元盛世</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">安史之乱</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">黄巢起义</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-tang text-white rounded-lg text-sm hover:opacity-90" data-dynasty="tang">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 五代十国 -->
+            <div class="timeline-item mb-16" data-category="early-modern" id="wudai">
+                <div class="timeline-dot bg-wudai" style="top: 24px;"></div>
+                <div class="timeline-card right bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">五代十国</h3>
+                        <span class="px-3 py-1 bg-wudai/10 text-wudai rounded-full text-sm">907-979年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">政权更迭，战乱频繁</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：开封/洛阳/金陵/杭州/广州等</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：72年</p>
+                    </div>
+
+                    <!-- 五代十国详情 -->
+                    <div class="bg-light-gray/50 rounded-lg p-4 mb-4">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-wudai mb-2">五代（907-960）</h4>
+                                <div class="space-y-1 text-sm">
+                                    <p><span class="font-medium">后梁</span>（907-923）朱温</p>
+                                    <p><span class="font-medium">后唐</span>（923-936）李存勖</p>
+                                    <p><span class="font-medium">后晋</span>（936-947）石敬瑭</p>
+                                    <p><span class="font-medium">后汉</span>（947-951）刘知远</p>
+                                    <p><span class="font-medium">后周</span>（951-960）郭威</p>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-wudai mb-2">十国（902-979）</h4>
+                                <div class="flex flex-wrap gap-1">
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">吴</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">南唐</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">吴越</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">楚</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">闽</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">南汉</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">前蜀</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">后蜀</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">荆南</span>
+                                    <span class="px-2 py-0.5 bg-white rounded text-xs">北汉</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">朱温篡唐</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">石敬瑭割让燕云</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">周世宗改革</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">陈桥兵变</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-wudai text-white rounded-lg text-sm hover:opacity-90" data-dynasty="wudai">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 北宋 -->
+            <div class="timeline-item mb-16" data-category="early-modern" id="northern-song">
+                <div class="timeline-dot bg-song" style="top: 24px;"></div>
+                <div class="timeline-card left bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">北宋</h3>
+                        <span class="px-3 py-1 bg-song/10 text-song rounded-full text-sm">960-1127年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">文化巅峰，科技繁荣</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：开封(今河南开封)</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：167年</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">陈桥兵变</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">杯酒释兵权</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">澶渊之盟</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">王安石变法</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">靖康之变</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-song text-white rounded-lg text-sm hover:opacity-90" data-dynasty="northern-song">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 南宋 -->
+            <div class="timeline-item mb-16" data-category="early-modern" id="southern-song">
+                <div class="timeline-dot bg-song" style="top: 24px;"></div>
+                <div class="timeline-card right bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">南宋</h3>
+                        <span class="px-3 py-1 bg-song/10 text-song rounded-full text-sm">1127-1279年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">偏安江南，抗金斗争</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：临安(今浙江杭州)</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：152年</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">靖康之变</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">岳飞抗金</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">绍兴和议</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">元灭南宋</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-song text-white rounded-lg text-sm hover:opacity-90" data-dynasty="southern-song">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 元朝 -->
+            <div class="timeline-item mb-16" data-category="early-modern" id="yuan">
+                <div class="timeline-dot bg-yuan" style="top: 24px;"></div>
+                <div class="timeline-card left bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">元朝</h3>
+                        <span class="px-3 py-1 bg-yuan/10 text-yuan rounded-full text-sm">1271-1368年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">蒙古帝国，疆域辽阔</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：大都(今北京)</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：97年</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">忽必烈称帝</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">建立行省制</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">马可波罗来华</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">红巾军起义</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-yuan text-white rounded-lg text-sm hover:opacity-90" data-dynasty="yuan">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 明朝 -->
+            <div class="timeline-item mb-16" data-category="modern" id="ming">
+                <div class="timeline-dot bg-ming" style="top: 24px;"></div>
+                <div class="timeline-card right bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">明朝</h3>
+                        <span class="px-3 py-1 bg-ming/10 text-ming rounded-full text-sm">1368-1644年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">郑和下西洋，紫禁城建成</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：南京 → 北京</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：276年</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">朱元璋称帝</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">靖难之役</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">郑和下西洋</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">永乐大典</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">土木堡之变</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-ming text-white rounded-lg text-sm hover:opacity-90" data-dynasty="ming">查看详情</button>
+                </div>
+            </div>
+
+            <!-- 清朝 -->
+            <div class="timeline-item mb-16" data-category="modern" id="qing">
+                <div class="timeline-dot bg-qing" style="top: 24px;"></div>
+                <div class="timeline-card left bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-2xl font-bold text-ink-black font-serif">清朝</h3>
+                        <span class="px-3 py-1 bg-qing/10 text-qing rounded-full text-sm">1636-1912年</span>
+                    </div>
+                    <p class="text-warm-gray mb-4">最后帝国，康乾盛世</p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm"><i data-lucide="map-pin" class="w-4 h-4 inline mr-2 text-warm-gray"></i>都城：北京</p>
+                        <p class="text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-2 text-warm-gray"></i>历时：276年</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="font-semibold text-sm mb-2">重要事件：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">皇太极改国号</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">清军入关</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">康乾盛世</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">鸦片战争</span>
+                            <span class="px-2 py-1 bg-light-gray rounded text-xs">辛亥革命</span>
+                        </div>
+                    </div>
+                    <button class="view-detail-btn px-4 py-2 bg-qing text-white rounded-lg text-sm hover:opacity-90" data-dynasty="qing">查看详情</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detail Modal -->
+    <div class="modal" id="detail-modal">
+        <div class="modal-content">
+            <div class="p-6 border-b border-light-gray flex items-center justify-between">
+                <h2 class="text-2xl font-bold font-serif" id="modal-title">朝代详情</h2>
+                <button class="modal-close p-2 hover:bg-light-gray rounded-lg"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            <div class="p-6">
+                <div class="flex gap-2 mb-6">
+                    <button class="tab-btn active" data-tab="overview">概览</button>
+                    <button class="tab-btn" data-tab="succession">皇位传承</button>
+                    <button class="tab-btn" data-tab="reforms">重要改革</button>
+                    <button class="tab-btn" data-tab="military">军事事件</button>
+                </div>
+                <div class="tab-content active" id="tab-overview">
+                    <div id="modal-overview-content"></div>
+                </div>
+                <div class="tab-content" id="tab-succession">
+                    <div id="modal-succession-content"></div>
+                </div>
+                <div class="tab-content" id="tab-reforms">
+                    <div id="modal-reforms-content"></div>
+                </div>
+                <div class="tab-content" id="tab-military">
+                    <div id="modal-military-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4" style="background: #3D3830;">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="text-xl font-bold text-imperial-gold mb-4 font-serif">历史编年志</h3>
+                    <p class="text-white/60 text-sm">探索中国五千年文明史，从夏朝到清朝，一览历代兴衰更迭。</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">探索</h4>
+                    <ul class="space-y-2">
+                        <li><a href="./index.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">首页</a></li>
+                        <li><a href="./timeline.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">时间轴</a></li>
+                        <li><a href="./map.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">历史地图</a></li>
+                        <li><a href="./dynasties.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">朝代大全</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">关于</h4>
+                    <ul class="space-y-2">
+                        <li><a href="./about.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">关于我们</a></li>
+                        <li><a href="./about.html#contact" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">联系我们</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">联系我们</h4>
+                    <p class="text-white/60 text-sm">yuanluzhan@gmail.com</p>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 text-center">
+                <p class="text-white/40 text-sm">&copy; 2024 中国古代历史编年志. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./shared/scripts.js"></script>
+    <script>
+        // Filter functionality
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const timelineItems = document.querySelectorAll('.timeline-item');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active', 'bg-imperial-gold', 'text-ink-black'));
+                filterBtns.forEach(b => b.classList.add('bg-white/10', 'text-white'));
+                btn.classList.add('active', 'bg-imperial-gold', 'text-ink-black');
+                btn.classList.remove('bg-white/10', 'text-white');
+
+                const filter = btn.dataset.filter;
+                timelineItems.forEach(item => {
+                    if (filter === 'all' || item.dataset.category === filter) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Modal functionality
+        const modal = document.getElementById('detail-modal');
+        const modalClose = document.querySelector('.modal-close');
+        const viewDetailBtns = document.querySelectorAll('.view-detail-btn');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Dynasty data with detailed information
+        const dynastyData = {
+            xia: {
+                name: '夏朝',
+                overview: `
+                    <div class="space-y-4">
+                        <p>夏朝（约前2070年—约前1600年）是中国历史上第一个世袭制王朝，标志着原始社会的结束和奴隶社会的开始。</p>
+                        <div class="bg-light-gray/50 p-4 rounded-lg">
+                            <h4 class="font-semibold mb-2">基本信息</h4>
+                            <p class="text-sm"><span class="text-warm-gray">起止时间：</span>约前2070年 - 约前1600年</p>
+                            <p class="text-sm"><span class="text-warm-gray">历时：</span>约470年</p>
+                            <p class="text-sm"><span class="text-warm-gray">都城：</span>阳城（今河南登封）→ 安邑（今山西夏县）</p>
+                            <p class="text-sm"><span class="text-warm-gray">开国君主：</span>大禹</p>
+                            <p class="text-sm"><span class="text-warm-gray">末代君主：</span>桀</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-2">历史意义</h4>
+                            <p class="text-sm text-warm-gray">夏朝的建立标志着中国从原始社会进入奴隶社会，世袭制取代了禅让制，奠定了中国两千多年君主专制制度的基础。</p>
+                        </div>
+                    </div>
+                `,
+                succession: `
+                    <div class="space-y-3">
+                        <div class="flex items-center p-3 bg-light-gray/50 rounded-lg">
+                            <div class="w-16 text-sm text-warm-gray">约前2070</div>
+                            <div class="flex-1"><span class="font-semibold">大禹</span> <span class="text-sm text-warm-gray">- 治水有功，受舜禅让</span></div>
+                        </div>
+                        <div class="flex items-center p-3 bg-light-gray/50 rounded-lg">
+                            <div class="w-16 text-sm text-warm-gray">约前1982</div>
+                            <div class="flex-1"><span class="font-semibold">启</span> <span class="text-sm text-warm-gray">- 确立世袭制</span></div>
+                        </div>
+                        <div class="flex items-center p-3 bg-light-gray/50 rounded-lg">
+                            <div class="w-16 text-sm text-warm-gray">约前1963</div>
+                            <div class="flex-1"><span class="font-semibold">太康</span> <span class="text-sm text-warm-gray">- 失国，后羿专政</span></div>
+                        </div>
+                        <div class="flex items-center p-3 bg-light-gray/50 rounded-lg">
+                            <div class="w-16 text-sm text-warm-gray">约前1940</div>
+                            <div class="flex-1"><span class="font-semibold">少康</span> <span class="text-sm text-warm-gray">- 中兴之主</span></div>
+                        </div>
+                        <div class="flex items-center p-3 bg-light-gray/50 rounded-lg">
+                            <div class="w-16 text-sm text-warm-gray">约前1652</div>
+                            <div class="flex-1"><span class="font-semibold">桀</span> <span class="text-sm text-warm-gray">- 暴君，夏朝灭亡</span></div>
+                        </div>
+                    </div>
+                `,
+                reforms: `
+                    <div class="space-y-4">
+                        <div class="p-4 bg-light-gray/50 rounded-lg">
+                            <h4 class="font-semibold text-xia mb-2">世袭制确立</h4>
+                            <p class="text-sm text-warm-gray">禹传子启，废除禅让制，确立王位世袭制度，开创"家天下"时代。</p>
+                        </div>
+                        <div class="p-4 bg-light-gray/50 rounded-lg">
+                            <h4 class="font-semibold text-xia mb-2">九州划分</h4>
+                            <p class="text-sm text-warm-gray">将天下划分为九州，建立行政区划雏形，加强中央对地方的控制。</p>
+                        </div>
+                        <div class="p-4 bg-light-gray/50 rounded-lg">
+                            <h4 class="font-semibold text-xia mb-2">贡赋制度</h4>
+                            <p class="text-sm text-warm-gray">建立诸侯向中央纳贡的制度，形成早期国家财政体系。</p>
+                        </div>
+                    </div>
+                `,
+                military: `
+                    <div class="space-y-4">
+                        <div class="p-4 bg-light-gray/50 rounded-lg">
+                            <h4 class="font-semibold text-xia mb-2">讨伐三苗</h4>
+                            <p class="text-sm text-warm-gray">大禹时期对三苗部族的征讨，巩固了夏朝在南方的统治。</p>
+                        </div>
+                        <div class="p-4 bg-light-gray/50 rounded-lg">
+                            <h4 class="font-semibold text-xia mb-2">甘之战</h4>
+                            <p class="text-sm text-warm-gray">启与有扈氏的战争，确立了夏朝的统治地位。</p>
+                        </div>
+                    </div>
+                `
+            },
+            shang: {
+                name: '商朝',
+                overview: `
+                    <div class="space-y-4">
+                        <p>商朝（约前1600年—前1046年）是中国第一个有直接文字记载的王朝，甲骨文的出现标志着中国进入信史时代。</p>
+                        <div class="bg-light-gray/50 p-4 rounded-lg">
+                            <h4 class="font-semibold mb-2">基本信息</h4>
+                            <p class="text-sm"><span class="text-warm-gray">起止时间：</span>约前1600年 - 前1046年</p>
+                            <p class="text-sm"><span class="text-warm-gray">历时：</span>约554年</p>
+                            <p class="text-sm"><span class="text-warm-gray">都城：</span>亳 → 隞 → 相 → 邢 → 殷（今河南安阳）</p>
+                            <p class="text-sm"><span class="text-warm-gray">开国君主：</span>商汤</p>
+                            <p class="text-sm"><span class="text-warm-gray">末代君主：</span>帝辛（纣）</p>
+                        </div>
+                    </div>
+                `,
+                succession: `
+                    <div class="space-y-3">
+                        <div class="flex items-center p-3 bg-light-gray/50 rounded-lg">
+                            <div class="w-20 text-sm text-warm-gray">约前1600</div>
+                            <div class="flex-1"><span class="font-semibold">商汤</span> <span class="text-sm text-warm-gray">- 灭夏建商</span></div>
+                        </div>
+                        <div class="flex items-center p-3 bg-light-gray/50 rounded-lg">
+                            <div class="w-20 text-sm text-warm-gray">约前1300</div>
+                            <div class="flex-1"><span class="font-semibold">盘庚</span> <span class="text-sm text-warm-gray">- 迁殷，商朝中兴</span></div>
+                        </div>
+                        <div class="flex items-center p-3 bg-light-gray/50 rounded-lg">
+                            <div class="w-20 text-sm text-warm-gray">约前1250</div>
+                            <div class="flex-1"><span class="font-semibold">武丁</span> <span class="text-sm text-warm-gray">- 商朝鼎盛时期</span></div>
+                        </div>
+                        <div class="flex items-center p-3 bg-light-gray/50 rounded-lg">
+                            <div class="w-20 text-sm text-warm-gray">约前1075</div>
+                            <div class="flex-1"><span class="font-semibold">帝辛（纣）</span> <span class="text-sm text-warm-gray">- 暴君，商朝灭亡</span></div>
+                        </div>
+                    </div>
+                `,
+                reforms: `
+                    <div class="space-y-4">
+                        <div class="p-4 bg-light-gray/50 rounded-lg">
+                            <h4 class="font-semibold text-shang mb-2">甲骨文</h4>
+                            <p class="text-sm text-warm-gray">发明甲骨文，中国最早的文字系统，用于占卜和记录。</p>
+                        </div>
+                        <div class="p-4 bg-light-gray/50 rounded-lg">
+                            <h4 class="font-semibold text-shang mb-2">青铜器铸造</h4>
+                            <p class="text-sm text-warm-gray">青铜文明达到高峰，铸造技术精湛，司母戊鼎为代表。</p>
+                        </div>
+                        <div class="p-4 bg-light-gray/50 rounded-lg">
+                            <h4 class="font-semibold text-shang mb-2">历法改革</h4>
+                            <p class="text-sm text-warm-gray">建立阴阳合历，设置闰月，指导农业生产。</p>
+                        </div>
+                    </div>
+                `,
+                military: `
+                    <div class="space-y-4">
+                        <div class="p-4 bg-light-gray/50 rounded-lg">
+                            <h4 class="font-semibold text-shang mb-2">鸣条之战</h4>
+                            <p class="text-sm text-warm-gray">商汤灭夏的决定性战役，夏桀战败逃亡。</p>
+                        </div>
+                        <div class="p-4 bg-light-gray/50 rounded-lg">
+                            <h4 class="font-semibold text-shang mb-2">妇好征伐</h4>
+                            <p class="text-sm text-warm-gray">妇好率军征伐四方，是中国历史上有记载的第一位女将军。</p>
+                        </div>
+                        <div class="p-4 bg-light-gray/50 rounded-lg">
+                            <h4 class="font-semibold text-shang mb-2">牧野之战</h4>
+                            <p class="text-sm text-warm-gray">周武王伐纣，商军奴隶阵前倒戈，纣王自焚。</p>
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        // Add more dynasty data
+        dynastyData['western-zhou'] = {
+            name: '西周',
+            overview: '<div class="p-4"><p>西周（前1046年—前771年）实行分封制和宗法制，建立了完善的礼乐制度。</p></div>',
+            succession: '<div class="p-4"><p>周武王 → 周成王 → 周康王 → ... → 周厉王 → 周宣王 → 周幽王</p></div>',
+            reforms: '<div class="p-4"><p>分封制、宗法制、礼乐制度、井田制</p></div>',
+            military: '<div class="p-4"><p>牧野之战、三监之乱、国人暴动、犬戎入侵</p></div>'
+        };
+
+        viewDetailBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const dynasty = btn.dataset.dynasty;
+                const data = dynastyData[dynasty];
+                if (data) {
+                    document.getElementById('modal-title').textContent = data.name + '详情';
+                    document.getElementById('modal-overview-content').innerHTML = data.overview;
+                    document.getElementById('modal-succession-content').innerHTML = data.succession;
+                    document.getElementById('modal-reforms-content').innerHTML = data.reforms;
+                    document.getElementById('modal-military-content').innerHTML = data.military;
+                    modal.classList.add('active');
+                }
+            });
+        });
+
+        modalClose.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('active');
+        });
+
+        // Tab functionality
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                tabContents.forEach(c => c.classList.remove('active'));
+                document.getElementById('tab-' + tab).classList.add('active');
+            });
+        });
+
+        // Mobile menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenuPanel = document.getElementById('mobile-menu-panel');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenuPanel.classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>

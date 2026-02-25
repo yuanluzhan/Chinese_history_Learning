@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我们 - 中国古代历史编年志</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./shared/styles.css">
+</head>
+<body class="bg-rice-paper text-ink-black font-sans">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 h-16 z-50 bg-[#5C5446]/95 backdrop-blur" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+            <a href="./index.html" class="text-2xl font-bold text-imperial-gold font-serif">历史编年志</a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="./index.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="home" class="w-4 h-4"></i><span>首页</span></a>
+                <a href="./timeline.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="clock" class="w-4 h-4"></i><span>时间轴</span></a>
+                <a href="./map.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="map" class="w-4 h-4"></i><span>历史地图</span></a>
+                <a href="./dynasties.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="crown" class="w-4 h-4"></i><span>朝代大全</span></a>
+                <a href="./about.html" class="text-imperial-gold flex items-center space-x-1"><i data-lucide="info" class="w-4 h-4"></i><span>关于我们</span></a>
+            </div>
+            <button class="md:hidden text-white" id="mobile-menu-btn"><i data-lucide="menu" class="w-6 h-6"></i></button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="fixed inset-0 bg-[#5C5446]/95 z-40 hidden" id="mobile-menu-panel">
+        <div class="flex flex-col items-center justify-center h-full space-y-8">
+            <a href="./index.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="home" class="w-6 h-6"></i><span>首页</span></a>
+            <a href="./timeline.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="clock" class="w-6 h-6"></i><span>时间轴</span></a>
+            <a href="./map.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="map" class="w-6 h-6"></i><span>历史地图</span></a>
+            <a href="./dynasties.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="crown" class="w-6 h-6"></i><span>朝代大全</span></a>
+            <a href="./about.html" class="text-imperial-gold text-2xl flex items-center space-x-2"><i data-lucide="info" class="w-6 h-6"></i><span>关于我们</span></a>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <section class="pt-32 pb-16 px-4" style="background: linear-gradient(135deg, #5C5446 0%, #7A6B5A 100%);">
+        <div class="max-w-7xl mx-auto text-center">
+            <h1 class="text-5xl font-bold text-imperial-gold mb-4 font-serif">关于我们</h1>
+            <p class="text-xl text-white/80">了解项目与中国历史</p>
+        </div>
+    </section>
+
+    <!-- Project Introduction -->
+    <section class="py-16 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div class="bg-gradient-to-br from-imperial-gold/20 to-vermilion/20 rounded-2xl p-8 flex items-center justify-center">
+                        <div class="text-center">
+                            <i data-lucide="scroll" class="w-24 h-24 text-imperial-gold mx-auto mb-4"></i>
+                            <p class="text-ink-black font-serif text-xl font-bold">中国古代历史编年志</p>
+                            <p class="text-warm-gray">五千年文明 · 二十四朝兴衰</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h2 class="text-3xl font-bold text-ink-black mb-6 font-serif">关于本项目</h2>
+                    <p class="text-warm-gray mb-6 leading-relaxed">本项目旨在以现代化的交互方式展示中国五千年历史，通过地图、时间轴、卡片等多种形式呈现历史信息，让用户能够直观地探索各个朝代的历史事件、重要人物和都城变迁。</p>
+
+                    <div class="space-y-4 mb-8">
+                        <div class="flex items-start">
+                            <div class="w-10 h-10 bg-imperial-gold/10 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                <i data-lucide="target" class="w-5 h-5 text-imperial-gold"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">项目目标</h4>
+                                <p class="text-sm text-warm-gray">以视觉化方式呈现中国五千年朝代更迭，通过互动地图展示各朝代都城位置，提供详细的历史事件和人物信息。</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="w-10 h-10 bg-jade-green/10 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                <i data-lucide="database" class="w-5 h-5 text-jade-green"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">数据来源</h4>
+                                <p class="text-sm text-warm-gray">数据来源于正史记载和权威历史资料，包括《史记》、《汉书》、《资治通鉴》等经典史书。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="font-semibold mb-3">技术栈</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-light-gray rounded-full text-sm">HTML5</span>
+                            <span class="px-3 py-1 bg-light-gray rounded-full text-sm">Tailwind CSS</span>
+                            <span class="px-3 py-1 bg-light-gray rounded-full text-sm">JavaScript</span>
+                            <span class="px-3 py-1 bg-light-gray rounded-full text-sm">Leaflet.js</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chinese History Overview -->
+    <section class="py-16 px-4 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl font-bold text-ink-black mb-12 text-center font-serif">中华文明概览</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-xia/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="clock" class="w-8 h-8 text-xia"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">悠久历史</h3>
+                    <p class="text-sm text-warm-gray">从夏朝到清朝，约四千年文明史。中国是世界上历史最悠久的文明古国之一。</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-tang/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="landmark" class="w-8 h-8 text-tang"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">朝代更迭</h3>
+                    <p class="text-sm text-warm-gray">统一与分裂的交替，二十四朝兴衰。每个朝代都有其独特的政治制度和文化特色。</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-song/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="book-open" class="w-8 h-8 text-song"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">文化成就</h3>
+                    <p class="text-sm text-warm-gray">四大发明、诗词歌赋、书画艺术。中华文明对世界文明发展做出了巨大贡献。</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-ming/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="map" class="w-8 h-8 text-ming"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">疆域变迁</h3>
+                    <p class="text-sm text-warm-gray">从黄河流域到横跨欧亚，中国疆域的变迁反映了历史的进程。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="py-16 px-4">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl font-bold text-ink-black mb-12 text-center font-serif">特色功能</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <a href="./map.html" class="bg-white rounded-xl shadow-lg p-8 hover:-translate-y-2 hover:shadow-xl transition-all group">
+                    <div class="w-14 h-14 bg-porcelain-blue/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-porcelain-blue/20">
+                        <i data-lucide="map" class="w-7 h-7 text-porcelain-blue"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">互动地图</h3>
+                    <p class="text-warm-gray mb-4">探索历代都城变迁，在地图上追踪每个朝代的政治中心。</p>
+                    <span class="inline-flex items-center text-porcelain-blue group-hover:underline">查看地图<i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i></span>
+                </a>
+                <a href="./timeline.html" class="bg-white rounded-xl shadow-lg p-8 hover:-translate-y-2 hover:shadow-xl transition-all group">
+                    <div class="w-14 h-14 bg-vermilion/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-vermilion/20">
+                        <i data-lucide="clock" class="w-7 h-7 text-vermilion"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">完整时间轴</h3>
+                    <p class="text-warm-gray mb-4">从夏朝到清朝，纵览五千年历史脉络，了解每个朝代的重要事件。</p>
+                    <span class="inline-flex items-center text-vermilion group-hover:underline">查看时间轴<i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i></span>
+                </a>
+                <a href="./dynasties.html" class="bg-white rounded-xl shadow-lg p-8 hover:-translate-y-2 hover:shadow-xl transition-all group">
+                    <div class="w-14 h-14 bg-imperial-gold/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-imperial-gold/20">
+                        <i data-lucide="crown" class="w-7 h-7 text-imperial-gold"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">详细资料</h3>
+                    <p class="text-warm-gray mb-4">深入了解每个朝代的皇位传承、重要改革和军事事件。</p>
+                    <span class="inline-flex items-center text-imperial-gold group-hover:underline">查看朝代<i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i></span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 px-4" style="background: linear-gradient(135deg, #5C5446 0%, #7A6B5A 100%);">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-12">
+                <div>
+                    <h2 class="text-3xl font-bold text-imperial-gold mb-6 font-serif">联系我们</h2>
+                    <p class="text-white/80 mb-8">如果您有任何建议或问题，欢迎与我们联系。</p>
+
+                    <div class="space-y-6">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-white/10 rounded-lg flex items-center justify-center mr-4">
+                                <i data-lucide="mail" class="w-6 h-6 text-imperial-gold"></i>
+                            </div>
+                            <div>
+                                <p class="text-white/60 text-sm">电子邮箱</p>
+                                <p class="text-white">yuanluzhan@gmail.com</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-white/10 rounded-lg flex items-center justify-center mr-4">
+                                <i data-lucide="map-pin" class="w-6 h-6 text-imperial-gold"></i>
+                            </div>
+                            <div>
+                                <p class="text-white/60 text-sm">项目地址</p>
+                                <p class="text-white">https://ss4mecber2wjq.ok.kimi.link</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white/5 backdrop-blur rounded-2xl p-8">
+                    <form id="contact-form" class="space-y-4">
+                        <div>
+                            <label class="block text-white/80 text-sm mb-2">姓名</label>
+                            <input type="text" class="w-full px-4 py-3 rounded-lg bg-white/10 text-white border border-white/20 focus:border-imperial-gold focus:outline-none" placeholder="请输入您的姓名">
+                        </div>
+                        <div>
+                            <label class="block text-white/80 text-sm mb-2">邮箱</label>
+                            <input type="email" class="w-full px-4 py-3 rounded-lg bg-white/10 text-white border border-white/20 focus:border-imperial-gold focus:outline-none" placeholder="请输入您的邮箱">
+                        </div>
+                        <div>
+                            <label class="block text-white/80 text-sm mb-2">留言</label>
+                            <textarea rows="4" class="w-full px-4 py-3 rounded-lg bg-white/10 text-white border border-white/20 focus:border-imperial-gold focus:outline-none" placeholder="请输入您的留言"></textarea>
+                        </div>
+                        <button type="submit" class="w-full px-6 py-3 bg-imperial-gold text-ink-black font-semibold rounded-lg hover:bg-yellow-500 transition-all">提交留言</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4" style="background: #3D3830;">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="text-xl font-bold text-imperial-gold mb-4 font-serif">历史编年志</h3>
+                    <p class="text-white/60 text-sm">探索中国五千年文明史，从夏朝到清朝，一览历代兴衰更迭。</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">探索</h4>
+                    <ul class="space-y-2">
+                        <li><a href="./index.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">首页</a></li>
+                        <li><a href="./timeline.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">时间轴</a></li>
+                        <li><a href="./map.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">历史地图</a></li>
+                        <li><a href="./dynasties.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">朝代大全</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">关于</h4>
+                    <ul class="space-y-2">
+                        <li><a href="./about.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">关于我们</a></li>
+                        <li><a href="./about.html#contact" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">联系我们</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">联系我们</h4>
+                    <p class="text-white/60 text-sm">yuanluzhan@gmail.com</p>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 text-center">
+                <p class="text-white/40 text-sm">&copy; 2024 中国古代历史编年志. 保留所有权利.</p>
+                <p class="text-white/40 text-sm mt-2">传承中华文明，弘扬历史文化</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./shared/scripts.js"></script>
+    <script>
+        // Mobile menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenuPanel = document.getElementById('mobile-menu-panel');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenuPanel.classList.toggle('hidden');
+        });
+
+        // Contact form
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('感谢您的留言！我们会尽快回复您。');
+        });
+    </script>
+</body>
+</html>

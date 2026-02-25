@@ -1,0 +1,556 @@
+/**
+ * 中国古代历史编年志 - 全局样式表
+ * Design System v2.0 - 优化配色版
+ */
+
+/* ========================================
+   1. CSS Variables (设计系统)
+   ======================================== */
+
+:root {
+  /* Primary Colors (主色调) - 更柔和的金色和红色 */
+  --color-imperial-yellow: #C9A227;
+  --color-vermilion: #C45C48;
+  --color-ink-black: #2C2C2C;
+
+  /* Secondary Colors (辅助色) */
+  --color-jade-green: #4A7C59;
+  --color-porcelain-blue: #3D5A73;
+  --color-gold-accent: #D4AF37;
+
+  /* Neutral Colors (中性色) - 更温暖的色调 */
+  --color-rice-paper: #FAF6ED;
+  --color-warm-gray: #7A756E;
+  --color-light-gray: #E8E2D6;
+  --color-charcoal: #4A4540;
+  --color-deep-brown: #3D3830;
+
+  /* Background Colors (背景色) - 新增柔和背景 */
+  --color-bg-primary: #FAF6ED;
+  --color-bg-secondary: #F5F0E3;
+  --color-bg-dark: #5C5446;
+  --color-bg-warm: #8B7355;
+
+  /* Dynasty Colors (朝代主题色) - 优化饱和度 */
+  --color-xia: #9B8B6E;
+  --color-shang: #A67B5B;
+  --color-zhou: #5A7A5A;
+  --color-qin: #4A4A4A;
+  --color-han: #B85C4E;
+  --color-sanguo: #6B6B6B;
+  --color-jin: #7A7A7A;
+  --color-nanbeichao: #C4A67B;
+  --color-sui: #B8A05A;
+  --color-tang: #8B3A3A;
+  --color-song: #7A9B7A;
+  --color-yuan: #4A5A5A;
+  --color-ming: #C4A03C;
+  --color-qing: #3D4A5A;
+
+  /* Typography */
+  --font-heading: 'Noto Serif SC', 'Source Han Serif SC', serif;
+  --font-body: 'Noto Sans SC', 'Source Han Sans SC', sans-serif;
+
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
+  --space-5xl: 8rem;
+
+  /* Border Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Shadows - 更柔和的阴影 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08);
+  --shadow-gold: 0 4px 20px rgba(201, 162, 39, 0.25);
+
+  /* Animation Timing */
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --ease-elegant: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-dramatic: cubic-bezier(0.87, 0, 0.13, 1);
+
+  /* Animation Duration */
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+  --duration-dramatic: 800ms;
+  --duration-epic: 1200ms;
+}
+
+/* ========================================
+   2. CSS Reset (特定选择器)
+   ======================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body, h1, h2, h3, h4, h5, h6, p, ul, ol, li, figure, figcaption, blockquote, dl, dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+img, picture, video, canvas, svg {
+  display: block;
+  max-width: 100%;
+}
+
+input, button, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* ========================================
+   3. Base Styles
+   ======================================== */
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-bg-primary);
+  color: var(--color-ink-black);
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+h1 {
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+}
+
+h2 {
+  font-size: 2.5rem;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+}
+
+h3 {
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+
+h4 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ========================================
+   4. Keyframe Animations
+   ======================================== */
+
+/* Fade In Up (淡入上滑) */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scale In (缩放入场) */
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Slide In Left (左侧滑入) */
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Slide In Right (右侧滑入) */
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Gold Glow (金色光晕) */
+@keyframes goldGlow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(201, 162, 39, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(201, 162, 39, 0.5);
+  }
+}
+
+/* Pulse (脉冲动画) */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Bounce (弹跳动画) */
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Line Draw (线条绘制) */
+@keyframes lineDraw {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ========================================
+   5. Animation Utility Classes
+   ======================================== */
+
+.animate-fadeInUp {
+  animation: fadeInUp 600ms var(--ease-elegant) forwards;
+}
+
+.animate-scaleIn {
+  animation: scaleIn 500ms var(--ease-bounce) forwards;
+}
+
+.animate-slideInLeft {
+  animation: slideInLeft 600ms var(--ease-elegant) forwards;
+}
+
+.animate-slideInRight {
+  animation: slideInRight 600ms var(--ease-elegant) forwards;
+}
+
+.animate-goldGlow {
+  animation: goldGlow 2000ms ease-in-out infinite;
+}
+
+.animate-pulse {
+  animation: pulse 2000ms ease-in-out infinite;
+}
+
+.animate-bounce {
+  animation: bounce 2000ms ease-in-out infinite;
+}
+
+/* Animation Delays */
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+.delay-600 { animation-delay: 600ms; }
+.delay-800 { animation-delay: 800ms; }
+.delay-1000 { animation-delay: 1000ms; }
+
+/* Initial State for Scroll Animations */
+.scroll-animate {
+  opacity: 0;
+}
+
+.scroll-animate.animated {
+  opacity: 1;
+}
+
+/* ========================================
+   6. Dynasty Color Utilities
+   ======================================== */
+
+/* Dynasty Background Colors */
+.bg-xia { background-color: var(--color-xia); }
+.bg-shang { background-color: var(--color-shang); }
+.bg-zhou { background-color: var(--color-zhou); }
+.bg-qin { background-color: var(--color-qin); }
+.bg-han { background-color: var(--color-han); }
+.bg-sanguo { background-color: var(--color-sanguo); }
+.bg-jin { background-color: var(--color-jin); }
+.bg-nanbeichao { background-color: var(--color-nanbeichao); }
+.bg-sui { background-color: var(--color-sui); }
+.bg-tang { background-color: var(--color-tang); }
+.bg-song { background-color: var(--color-song); }
+.bg-yuan { background-color: var(--color-yuan); }
+.bg-ming { background-color: var(--color-ming); }
+.bg-qing { background-color: var(--color-qing); }
+
+/* Dynasty Text Colors */
+.text-xia { color: var(--color-xia); }
+.text-shang { color: var(--color-shang); }
+.text-zhou { color: var(--color-zhou); }
+.text-qin { color: var(--color-qin); }
+.text-han { color: var(--color-han); }
+.text-sanguo { color: var(--color-sanguo); }
+.text-jin { color: var(--color-jin); }
+.text-nanbeichao { color: var(--color-nanbeichao); }
+.text-sui { color: var(--color-sui); }
+.text-tang { color: var(--color-tang); }
+.text-song { color: var(--color-song); }
+.text-yuan { color: var(--color-yuan); }
+.text-ming { color: var(--color-ming); }
+.text-qing { color: var(--color-qing); }
+
+/* Dynasty Border Colors */
+.border-xia { border-color: var(--color-xia); }
+.border-shang { border-color: var(--color-shang); }
+.border-zhou { border-color: var(--color-zhou); }
+.border-qin { border-color: var(--color-qin); }
+.border-han { border-color: var(--color-han); }
+.border-sanguo { border-color: var(--color-sanguo); }
+.border-jin { border-color: var(--color-jin); }
+.border-nanbeichao { border-color: var(--color-nanbeichao); }
+.border-sui { border-color: var(--color-sui); }
+.border-tang { border-color: var(--color-tang); }
+.border-song { border-color: var(--color-song); }
+.border-yuan { border-color: var(--color-yuan); }
+.border-ming { border-color: var(--color-ming); }
+.border-qing { border-color: var(--color-qing); }
+
+/* ========================================
+   7. Component Styles
+   ======================================== */
+
+/* Primary Button */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  background-color: var(--color-imperial-yellow);
+  color: var(--color-ink-black);
+  padding: 12px 32px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all var(--duration-normal) var(--ease-smooth);
+}
+
+.btn-primary:hover {
+  background-color: #B8921F;
+  box-shadow: var(--shadow-gold);
+  transform: translateY(-2px);
+}
+
+/* Secondary Button */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  background-color: transparent;
+  border: 2px solid var(--color-imperial-yellow);
+  color: var(--color-imperial-yellow);
+  padding: 12px 32px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all var(--duration-normal) var(--ease-smooth);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-imperial-yellow);
+  color: var(--color-ink-black);
+  transform: translateY(-2px);
+}
+
+/* Dynasty Card */
+.dynasty-card {
+  background-color: #FFFFFF;
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  box-shadow: var(--shadow-md);
+  transition: all var(--duration-normal) var(--ease-smooth);
+}
+
+.dynasty-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Dynasty Tag */
+.dynasty-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Input Field */
+.input-field {
+  background-color: #FFFFFF;
+  border: 1px solid var(--color-light-gray);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-size: 1rem;
+  transition: all var(--duration-fast) var(--ease-smooth);
+  width: 100%;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--color-imperial-yellow);
+  box-shadow: var(--shadow-gold);
+}
+
+/* ========================================
+   8. Layout Utilities
+   ======================================== */
+
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 var(--space-xl);
+}
+
+.section {
+  padding: var(--space-4xl) 0;
+}
+
+.section-dark {
+  background-color: var(--color-bg-dark);
+  color: #FFFFFF;
+}
+
+.section-light {
+  background-color: var(--color-bg-primary);
+  color: var(--color-ink-black);
+}
+
+/* ========================================
+   9. Responsive Typography
+   ======================================== */
+
+@media (max-width: 1024px) {
+  h1 {
+    font-size: 2.5rem;
+  }
+
+  h2 {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  h1 {
+    font-size: 2rem;
+  }
+
+  h2 {
+    font-size: 1.75rem;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+  }
+}
+
+/* ========================================
+   10. Utility Classes
+   ======================================== */
+
+/* Background Colors */
+.bg-rice-paper { background-color: var(--color-rice-paper); }
+.bg-warm-gray { background-color: var(--color-warm-gray); }
+.bg-light-gray { background-color: var(--color-light-gray); }
+.bg-charcoal { background-color: var(--color-charcoal); }
+.bg-deep-brown { background-color: var(--color-deep-brown); }
+.bg-imperial-gold { background-color: var(--color-imperial-yellow); }
+.bg-vermilion { background-color: var(--color-vermilion); }
+.bg-jade-green { background-color: var(--color-jade-green); }
+.bg-porcelain-blue { background-color: var(--color-porcelain-blue); }
+
+/* Text Colors */
+.text-ink-black { color: var(--color-ink-black); }
+.text-warm-gray { color: var(--color-warm-gray); }
+.text-imperial-gold { color: var(--color-imperial-yellow); }
+.text-vermilion { color: var(--color-vermilion); }
+.text-jade-green { color: var(--color-jade-green); }
+.text-porcelain-blue { color: var(--color-porcelain-blue); }
+
+/* Font Families */
+.font-serif { font-family: var(--font-heading); }
+.font-sans { font-family: var(--font-body); }
+
+/* Shadows */
+.shadow-sm { box-shadow: var(--shadow-sm); }
+.shadow-md { box-shadow: var(--shadow-md); }
+.shadow-lg { box-shadow: var(--shadow-lg); }
+.shadow-xl { box-shadow: var(--shadow-xl); }
+.shadow-gold { box-shadow: var(--shadow-gold); }
+
+/* Border Radius */
+.rounded-sm { border-radius: var(--radius-sm); }
+.rounded-md { border-radius: var(--radius-md); }
+.rounded-lg { border-radius: var(--radius-lg); }
+.rounded-xl { border-radius: var(--radius-xl); }
+.rounded-full { border-radius: var(--radius-full); }
+
+/* Backdrop Blur */
+.backdrop-blur {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}

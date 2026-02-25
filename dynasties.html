@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>朝代大全 - 中国古代历史编年志</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./shared/styles.css">
+    <style>
+        .dynasty-card { transition: all 0.3s ease; }
+        .dynasty-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+        .tab-btn { padding: 8px 16px; border-radius: 8px; transition: all 0.3s; }
+        .tab-btn.active { background: #C9A227; color: #1A1A1A; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="bg-rice-paper text-ink-black font-sans">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 h-16 z-50 bg-[#5C5446]/95 backdrop-blur" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+            <a href="./index.html" class="text-2xl font-bold text-imperial-gold font-serif">历史编年志</a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="./index.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="home" class="w-4 h-4"></i><span>首页</span></a>
+                <a href="./timeline.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="clock" class="w-4 h-4"></i><span>时间轴</span></a>
+                <a href="./map.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="map" class="w-4 h-4"></i><span>历史地图</span></a>
+                <a href="./dynasties.html" class="text-imperial-gold flex items-center space-x-1"><i data-lucide="crown" class="w-4 h-4"></i><span>朝代大全</span></a>
+                <a href="./about.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="info" class="w-4 h-4"></i><span>关于我们</span></a>
+            </div>
+            <button class="md:hidden text-white" id="mobile-menu-btn"><i data-lucide="menu" class="w-6 h-6"></i></button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="fixed inset-0 bg-[#5C5446]/95 z-40 hidden" id="mobile-menu-panel">
+        <div class="flex flex-col items-center justify-center h-full space-y-8">
+            <a href="./index.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="home" class="w-6 h-6"></i><span>首页</span></a>
+            <a href="./timeline.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="clock" class="w-6 h-6"></i><span>时间轴</span></a>
+            <a href="./map.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="map" class="w-6 h-6"></i><span>历史地图</span></a>
+            <a href="./dynasties.html" class="text-imperial-gold text-2xl flex items-center space-x-2"><i data-lucide="crown" class="w-6 h-6"></i><span>朝代大全</span></a>
+            <a href="./about.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="info" class="w-6 h-6"></i><span>关于我们</span></a>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <section class="pt-32 pb-16 px-4" style="background: linear-gradient(135deg, #5C5446 0%, #7A6B5A 100%);">
+        <div class="max-w-7xl mx-auto text-center">
+            <h1 class="text-5xl font-bold text-imperial-gold mb-4 font-serif">朝代大全</h1>
+            <p class="text-xl text-white/80">一览中华二十四朝</p>
+
+            <!-- Search & Filter -->
+            <div class="mt-8 max-w-2xl mx-auto">
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-warm-gray"></i>
+                        <input type="text" id="search-input" placeholder="搜索朝代..." class="w-full pl-10 pr-4 py-3 rounded-lg bg-white/10 text-white placeholder-white/50 border border-white/20 focus:border-imperial-gold focus:outline-none">
+                    </div>
+                    <select id="sort-select" class="px-4 py-3 rounded-lg bg-white/10 text-white border border-white/20 focus:border-imperial-gold focus:outline-none">
+                        <option value="time">按时间排序</option>
+                        <option value="name">按名称排序</option>
+                    </select>
+                </div>
+                <div class="flex flex-wrap justify-center gap-2 mt-4">
+                    <button class="filter-btn active px-4 py-2 rounded-full bg-imperial-gold text-ink-black text-sm font-medium" data-filter="all">全部</button>
+                    <button class="filter-btn px-4 py-2 rounded-full bg-white/10 text-white text-sm font-medium hover:bg-white/20" data-filter="unified">统一王朝</button>
+                    <button class="filter-btn px-4 py-2 rounded-full bg-white/10 text-white text-sm font-medium hover:bg-white/20" data-filter="divided">分裂时期</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dynasty Grid -->
+    <section class="py-16 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center justify-between mb-8">
+                <p class="text-warm-gray">共 <span id="dynasty-count" class="font-bold text-ink-black">19</span> 个朝代</p>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-warm-gray">每页显示：</span>
+                    <select id="per-page" class="px-3 py-1 rounded border border-light-gray text-sm">
+                        <option value="12">12</option>
+                        <option value="24" selected>24</option>
+                        <option value="48">48</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="dynasty-grid">
+                <!-- Dynasty cards will be generated by JavaScript -->
+            </div>
+
+            <!-- Pagination -->
+            <div class="flex items-center justify-center gap-2 mt-12" id="pagination">
+                <!-- Pagination will be generated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Detail Modal -->
+    <div class="modal" id="detail-modal">
+        <div class="modal-content max-w-4xl">
+            <div class="p-6 border-b border-light-gray flex items-center justify-between">
+                <h2 class="text-2xl font-bold font-serif" id="modal-title">朝代详情</h2>
+                <button class="modal-close p-2 hover:bg-light-gray rounded-lg"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            <div class="p-6">
+                <div class="flex gap-2 mb-6 overflow-x-auto">
+                    <button class="tab-btn active" data-tab="overview">概览</button>
+                    <button class="tab-btn" data-tab="succession">皇位传承</button>
+                    <button class="tab-btn" data-tab="reforms">重要改革</button>
+                    <button class="tab-btn" data-tab="military">军事事件</button>
+                </div>
+                <div class="tab-content active" id="tab-overview">
+                    <div id="modal-overview-content"></div>
+                </div>
+                <div class="tab-content" id="tab-succession">
+                    <div id="modal-succession-content"></div>
+                </div>
+                <div class="tab-content" id="tab-reforms">
+                    <div id="modal-reforms-content"></div>
+                </div>
+                <div class="tab-content" id="tab-military">
+                    <div id="modal-military-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4" style="background: #3D3830;">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="text-xl font-bold text-imperial-gold mb-4 font-serif">历史编年志</h3>
+                    <p class="text-white/60 text-sm">探索中国五千年文明史，从夏朝到清朝，一览历代兴衰更迭。</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">探索</h4>
+                    <ul class="space-y-2">
+                        <li><a href="./index.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">首页</a></li>
+                        <li><a href="./timeline.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">时间轴</a></li>
+                        <li><a href="./map.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">历史地图</a></li>
+                        <li><a href="./dynasties.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">朝代大全</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">关于</h4>
+                    <ul class="space-y-2">
+                        <li><a href="./about.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">关于我们</a></li>
+                        <li><a href="./about.html#contact" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">联系我们</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">联系我们</h4>
+                    <p class="text-white/60 text-sm">yuanluzhan@gmail.com</p>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 text-center">
+                <p class="text-white/40 text-sm">&copy; 2024 中国古代历史编年志. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./shared/scripts.js"></script>
+    <script>
+        // Dynasty data
+        const dynasties = [
+            { id: 'xia', name: '夏朝', period: '约前2070-前1600', capital: '安邑', duration: '约470年', type: 'unified', color: '#8B7355', events: ['大禹治水', '启建夏朝'], figures: ['大禹', '启'] },
+            { id: 'shang', name: '商朝', period: '约前1600-前1046', capital: '殷', duration: '约554年', type: 'unified', color: '#A0522D', events: ['盘庚迁殷', '甲骨文诞生'], figures: ['商汤', '武丁'] },
+            { id: 'western-zhou', name: '西周', period: '前1046-前771', capital: '镐京', duration: '275年', type: 'unified', color: '#2D6E46', events: ['武王伐纣', '周公制礼'], figures: ['周武王', '周公'] },
+            { id: 'eastern-zhou', name: '东周', period: '前770-前256', capital: '洛邑', duration: '514年', type: 'divided', color: '#2D6E46', events: ['春秋争霸', '战国七雄'], figures: ['孔子', '老子'] },
+            { id: 'qin', name: '秦朝', period: '前221-前207', capital: '咸阳', duration: '14年', type: 'unified', color: '#2C2C2C', events: ['统一六国', '焚书坑儒'], figures: ['秦始皇', '李斯'] },
+            { id: 'western-han', name: '西汉', period: '前202-公元8', capital: '长安', duration: '210年', type: 'unified', color: '#C9372C', events: ['文景之治', '丝绸之路'], figures: ['刘邦', '汉武帝'] },
+            { id: 'eastern-han', name: '东汉', period: '25-220', capital: '洛阳', duration: '195年', type: 'unified', color: '#C9372C', events: ['光武中兴', '蔡伦造纸'], figures: ['刘秀', '张衡'] },
+            { id: 'sanguo', name: '三国', period: '220-280', capital: '洛阳/成都/建业', duration: '60年', type: 'divided', color: '#4A4A4A', events: ['赤壁之战', '三国鼎立'], figures: ['曹操', '诸葛亮'] },
+            { id: 'western-jin', name: '西晋', period: '265-316', capital: '洛阳', duration: '51年', type: 'unified', color: '#5C5C5C', events: ['三分归晋', '八王之乱'], figures: ['司马炎', '王羲之'] },
+            { id: 'eastern-jin', name: '东晋', period: '317-420', capital: '建康', duration: '103年', type: 'divided', color: '#5C5C5C', events: ['淝水之战', '衣冠南渡'], figures: ['谢安', '陶渊明'] },
+            { id: 'nanbeichao', name: '南北朝', period: '420-589', capital: '建康/洛阳', duration: '169年', type: 'divided', color: '#D4A574', events: ['孝文帝改革', '佛教兴盛'], figures: ['孝文帝', '梁武帝'] },
+            { id: 'sui', name: '隋朝', period: '581-618', capital: '大兴', duration: '37年', type: 'unified', color: '#B8860B', events: ['统一南北', '开凿大运河'], figures: ['隋文帝', '隋炀帝'] },
+            { id: 'tang', name: '唐朝', period: '618-907', capital: '长安', duration: '289年', type: 'unified', color: '#8B0000', events: ['贞观之治', '开元盛世'], figures: ['李世民', '武则天'] },
+            { id: 'wudai', name: '五代十国', period: '907-979', capital: '开封', duration: '72年', type: 'divided', color: '#4A4A4A', events: ['政权更迭', '战乱频繁'], figures: ['朱温', '李煜'] },
+            { id: 'northern-song', name: '北宋', period: '960-1127', capital: '开封', duration: '167年', type: 'unified', color: '#7D9B76', events: ['陈桥兵变', '王安石变法'], figures: ['赵匡胤', '包拯'] },
+            { id: 'southern-song', name: '南宋', period: '1127-1279', capital: '临安', duration: '152年', type: 'divided', color: '#7D9B76', events: ['靖康之变', '岳飞抗金'], figures: ['岳飞', '辛弃疾'] },
+            { id: 'yuan', name: '元朝', period: '1271-1368', capital: '大都', duration: '97年', type: 'unified', color: '#2F4F4F', events: ['蒙古统一', '建立行省制'], figures: ['成吉思汗', '忽必烈'] },
+            { id: 'ming', name: '明朝', period: '1368-1644', capital: '北京', duration: '276年', type: 'unified', color: '#DAA520', events: ['郑和下西洋', '永乐大典'], figures: ['朱元璋', '郑和'] },
+            { id: 'qing', name: '清朝', period: '1636-1912', capital: '北京', duration: '276年', type: 'unified', color: '#1A3A5C', events: ['康乾盛世', '鸦片战争'], figures: ['康熙', '乾隆'] }
+        ];
+
+        // Render dynasty cards
+        function renderDynasties(dynastiesToRender) {
+            const grid = document.getElementById('dynasty-grid');
+            grid.innerHTML = dynastiesToRender.map(d => `
+                <div class="dynasty-card bg-white rounded-xl shadow-lg overflow-hidden" data-id="${d.id}" data-type="${d.type}">
+                    <div class="h-2" style="background: ${d.color}"></div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold">${d.name}</h3>
+                            <span class="px-2 py-1 rounded text-xs" style="background: ${d.color}20; color: ${d.color}">${d.period}</span>
+                        </div>
+                        <div class="space-y-2 mb-4">
+                            <p class="text-sm text-warm-gray"><i data-lucide="map-pin" class="w-4 h-4 inline mr-1"></i>都城：${d.capital}</p>
+                            <p class="text-sm text-warm-gray"><i data-lucide="clock" class="w-4 h-4 inline mr-1"></i>历时：${d.duration}</p>
+                        </div>
+                        <div class="mb-4">
+                            <p class="text-xs text-warm-gray mb-1">重要事件</p>
+                            <div class="flex flex-wrap gap-1">
+                                ${d.events.map(e => `<span class="px-2 py-0.5 bg-light-gray rounded text-xs">${e}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <p class="text-xs text-warm-gray mb-1">代表人物</p>
+                            <div class="flex flex-wrap gap-1">
+                                ${d.figures.map(f => `<span class="px-2 py-0.5 bg-light-gray rounded text-xs">${f}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="view-detail-btn flex-1 px-4 py-2 text-white rounded-lg text-sm hover:opacity-90" style="background: ${d.color}" data-id="${d.id}">查看详情</button>
+                            <a href="./map.html#${d.id}" class="px-3 py-2 bg-light-gray rounded-lg text-sm hover:bg-gray-200" title="在地图中查看"><i data-lucide="map-pin" class="w-4 h-4"></i></a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+
+            // Add click handlers
+            document.querySelectorAll('.view-detail-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.id;
+                    showDetail(id);
+                });
+            });
+        }
+
+        // Filter functionality
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const searchInput = document.getElementById('search-input');
+        const sortSelect = document.getElementById('sort-select');
+        let currentFilter = 'all';
+        let currentSearch = '';
+        let currentSort = 'time';
+
+        function filterDynasties() {
+            let filtered = dynasties;
+
+            // Type filter
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(d => d.type === currentFilter);
+            }
+
+            // Search filter
+            if (currentSearch) {
+                filtered = filtered.filter(d => d.name.includes(currentSearch) || d.capital.includes(currentSearch));
+            }
+
+            // Sort
+            if (currentSort === 'name') {
+                filtered = filtered.sort((a, b) => a.name.localeCompare(b.name));
+            }
+
+            document.getElementById('dynasty-count').textContent = filtered.length;
+            renderDynasties(filtered);
+        }
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active', 'bg-imperial-gold', 'text-ink-black'));
+                filterBtns.forEach(b => b.classList.add('bg-white/10', 'text-white'));
+                btn.classList.add('active', 'bg-imperial-gold', 'text-ink-black');
+                btn.classList.remove('bg-white/10', 'text-white');
+                currentFilter = btn.dataset.filter;
+                filterDynasties();
+            });
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            currentSearch = e.target.value;
+            filterDynasties();
+        });
+
+        sortSelect.addEventListener('change', (e) => {
+            currentSort = e.target.value;
+            filterDynasties();
+        });
+
+        // Detail modal
+        const modal = document.getElementById('detail-modal');
+        const modalClose = document.querySelector('.modal-close');
+
+        function showDetail(id) {
+            const d = dynasties.find(x => x.id === id);
+            if (!d) return;
+
+            document.getElementById('modal-title').textContent = d.name;
+            document.getElementById('modal-title').style.color = d.color;
+
+            // Overview tab
+            document.getElementById('modal-overview-content').innerHTML = `
+                <div class="space-y-4">
+                    <div class="bg-light-gray/50 p-4 rounded-lg">
+                        <p class="mb-2"><strong>时期：</strong>${d.period}</p>
+                        <p class="mb-2"><strong>都城：</strong>${d.capital}</p>
+                        <p class="mb-2"><strong>历时：</strong>${d.duration}</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <a href="./timeline.html#${d.id}" class="px-4 py-2 bg-imperial-gold text-ink-black rounded text-sm hover:opacity-90">查看时间轴</a>
+                        <a href="./map.html#${d.id}" class="px-4 py-2 bg-light-gray text-warm-gray rounded text-sm hover:bg-gray-200">在地图中查看</a>
+                    </div>
+                </div>
+            `;
+
+            // Other tabs (simplified for demo)
+            document.getElementById('modal-succession-content').innerHTML = '<p class="text-warm-gray">详细的皇位传承信息...</p>';
+            document.getElementById('modal-reforms-content').innerHTML = '<p class="text-warm-gray">详细的重要改革信息...</p>';
+            document.getElementById('modal-military-content').innerHTML = '<p class="text-warm-gray">详细的军事事件信息...</p>';
+
+            modal.classList.add('active');
+        }
+
+        modalClose.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('active');
+        });
+
+        // Tab functionality
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                tabContents.forEach(c => c.classList.remove('active'));
+                document.getElementById('tab-' + tab).classList.add('active');
+            });
+        });
+
+        // Mobile menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenuPanel = document.getElementById('mobile-menu-panel');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenuPanel.classList.toggle('hidden');
+        });
+
+        // Initial render
+        renderDynasties(dynasties);
+    </script>
+</body>
+</html>

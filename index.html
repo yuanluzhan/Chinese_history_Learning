@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国古代历史编年志 - 五千年文明 · 二十四朝兴衰</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./shared/styles.css">
+</head>
+<body class="bg-rice-paper text-ink-black font-sans">
+    <!-- Navigation - 改为深棕色背景 -->
+    <nav class="fixed top-0 left-0 right-0 h-16 z-50 transition-all duration-300" style="background: rgba(61, 56, 48, 0.95);" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+            <a href="./index.html" class="text-2xl font-bold text-imperial-gold font-serif">历史编年志</a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="./index.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1">
+                    <i data-lucide="home" class="w-4 h-4"></i><span>首页</span>
+                </a>
+                <a href="./timeline.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1">
+                    <i data-lucide="clock" class="w-4 h-4"></i><span>时间轴</span>
+                </a>
+                <a href="./map.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1">
+                    <i data-lucide="map" class="w-4 h-4"></i><span>历史地图</span>
+                </a>
+                <a href="./dynasties.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1">
+                    <i data-lucide="crown" class="w-4 h-4"></i><span>朝代大全</span>
+                </a>
+                <a href="./about.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1">
+                    <i data-lucide="info" class="w-4 h-4"></i><span>关于我们</span>
+                </a>
+            </div>
+            <button class="md:hidden text-white" id="mobile-menu-btn">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="fixed inset-0 z-40 hidden" style="background: rgba(61, 56, 48, 0.98);" id="mobile-menu-panel">
+        <div class="flex flex-col items-center justify-center h-full space-y-8">
+            <a href="./index.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="home" class="w-6 h-6"></i><span>首页</span></a>
+            <a href="./timeline.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="clock" class="w-6 h-6"></i><span>时间轴</span></a>
+            <a href="./map.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="map" class="w-6 h-6"></i><span>历史地图</span></a>
+            <a href="./dynasties.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="crown" class="w-6 h-6"></i><span>朝代大全</span></a>
+            <a href="./about.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="info" class="w-6 h-6"></i><span>关于我们</span></a>
+        </div>
+    </div>
+
+    <!-- Hero Section - 改为暖棕色渐变 -->
+    <section class="min-h-screen flex items-center justify-center relative overflow-hidden" style="background: linear-gradient(135deg, #5C5446 0%, #8B7355 50%, #A68B6A 100%);">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute inset-0" style="background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23C9A227" fill-opacity="0.3"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+        </div>
+        <div class="text-center px-4 relative z-10">
+            <h1 class="text-5xl md:text-7xl font-bold text-imperial-gold mb-6 font-serif animate-fadeInUp">中国古代历史编年志</h1>
+            <p class="text-xl md:text-2xl text-white/90 mb-8 animate-fadeInUp" style="animation-delay: 0.2s;">五千年文明 · 二十四朝兴衰</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center animate-fadeInUp" style="animation-delay: 0.4s;">
+                <a href="./timeline.html" class="px-8 py-3 bg-imperial-gold text-ink-black font-semibold rounded-lg hover:bg-yellow-500 transition-all hover:shadow-gold">探索历史</a>
+                <a href="./map.html" class="px-8 py-3 border-2 border-imperial-gold text-imperial-gold font-semibold rounded-lg hover:bg-imperial-gold hover:text-ink-black transition-all">查看地图</a>
+            </div>
+        </div>
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <i data-lucide="chevron-down" class="w-8 h-8 text-imperial-gold"></i>
+        </div>
+    </section>
+
+    <!-- Map Preview Section -->
+    <section class="py-20 px-4" style="background: #FAF6ED;">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="animate-slide-in-left">
+                    <h2 class="text-4xl font-bold text-ink-black mb-6 font-serif">互动地图</h2>
+                    <p class="text-lg text-warm-gray mb-6">探索历代都城变迁，从夏朝的阳城到清朝的北京，跨越五千年的都城变迁。在互动地图上追踪每个朝代的政治中心，了解地理位置如何影响历史进程。</p>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center text-warm-gray"><i data-lucide="check" class="w-5 h-5 text-jade-green mr-3"></i>24个朝代都城标记</li>
+                        <li class="flex items-center text-warm-gray"><i data-lucide="check" class="w-5 h-5 text-jade-green mr-3"></i>详细的都城历史信息</li>
+                        <li class="flex items-center text-warm-gray"><i data-lucide="check" class="w-5 h-5 text-jade-green mr-3"></i>朝代筛选与对比功能</li>
+                    </ul>
+                    <a href="./map.html" class="inline-flex items-center px-6 py-3 bg-vermilion text-white rounded-lg hover:bg-red-700 transition-all">
+                        <span>查看完整地图</span><i data-lucide="arrow-right" class="w-5 h-5 ml-2"></i>
+                    </a>
+                </div>
+                <div class="animate-scale-in">
+                    <div class="bg-white rounded-2xl shadow-xl p-6">
+                        <div class="aspect-video rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, rgba(30, 74, 110, 0.1) 0%, rgba(45, 110, 70, 0.1) 100%);">
+                            <div class="text-center">
+                                <i data-lucide="map" class="w-20 h-20 text-porcelain-blue mx-auto mb-4"></i>
+                                <p class="text-warm-gray">点击标记查看详情</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Preview Section - 改为暖棕色背景 -->
+    <section class="py-20 px-4" style="background: linear-gradient(135deg, #5C5446 0%, #7A6B5A 100%);">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-imperial-gold mb-4 font-serif">历史时间轴</h2>
+                <p class="text-white/80 text-lg">穿越五千年时光，从夏朝建立到清朝灭亡</p>
+            </div>
+            <div class="relative">
+                <div class="absolute left-1/2 transform -translate-x-1/2 w-1 h-full bg-gradient-to-b from-imperial-gold to-vermilion"></div>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <a href="./timeline.html#xia" class="bg-white/10 backdrop-blur rounded-lg p-4 text-center hover:bg-white/20 transition-all">
+                        <div class="w-4 h-4 bg-xia rounded-full mx-auto mb-2"></div>
+                        <p class="text-white font-semibold">夏朝</p>
+                        <p class="text-white/60 text-sm">约前2070</p>
+                    </a>
+                    <a href="./timeline.html#shang" class="bg-white/10 backdrop-blur rounded-lg p-4 text-center hover:bg-white/20 transition-all">
+                        <div class="w-4 h-4 bg-shang rounded-full mx-auto mb-2"></div>
+                        <p class="text-white font-semibold">商朝</p>
+                        <p class="text-white/60 text-sm">约前1600</p>
+                    </a>
+                    <a href="./timeline.html#zhou" class="bg-white/10 backdrop-blur rounded-lg p-4 text-center hover:bg-white/20 transition-all">
+                        <div class="w-4 h-4 bg-zhou rounded-full mx-auto mb-2"></div>
+                        <p class="text-white font-semibold">周朝</p>
+                        <p class="text-white/60 text-sm">前1046</p>
+                    </a>
+                    <a href="./timeline.html#qin" class="bg-white/10 backdrop-blur rounded-lg p-4 text-center hover:bg-white/20 transition-all">
+                        <div class="w-4 h-4 bg-qin rounded-full mx-auto mb-2"></div>
+                        <p class="text-white font-semibold">秦朝</p>
+                        <p class="text-white/60 text-sm">前221</p>
+                    </a>
+                    <a href="./timeline.html#han" class="bg-white/10 backdrop-blur rounded-lg p-4 text-center hover:bg-white/20 transition-all">
+                        <div class="w-4 h-4 bg-han rounded-full mx-auto mb-2"></div>
+                        <p class="text-white font-semibold">汉朝</p>
+                        <p class="text-white/60 text-sm">前202</p>
+                    </a>
+                    <a href="./timeline.html#sanguo" class="bg-white/10 backdrop-blur rounded-lg p-4 text-center hover:bg-white/20 transition-all">
+                        <div class="w-4 h-4 bg-sanguo rounded-full mx-auto mb-2"></div>
+                        <p class="text-white font-semibold">三国</p>
+                        <p class="text-white/60 text-sm">220</p>
+                    </a>
+                    <a href="./timeline.html#jin" class="bg-white/10 backdrop-blur rounded-lg p-4 text-center hover:bg-white/20 transition-all">
+                        <div class="w-4 h-4 bg-jin rounded-full mx-auto mb-2"></div>
+                        <p class="text-white font-semibold">晋朝</p>
+                        <p class="text-white/60 text-sm">265</p>
+                    </a>
+                    <a href="./timeline.html#tang" class="bg-white/10 backdrop-blur rounded-lg p-4 text-center hover:bg-white/20 transition-all">
+                        <div class="w-4 h-4 bg-tang rounded-full mx-auto mb-2"></div>
+                        <p class="text-white font-semibold">唐朝</p>
+                        <p class="text-white/60 text-sm">618</p>
+                    </a>
+                    <a href="./timeline.html#song" class="bg-white/10 backdrop-blur rounded-lg p-4 text-center hover:bg-white/20 transition-all">
+                        <div class="w-4 h-4 bg-song rounded-full mx-auto mb-2"></div>
+                        <p class="text-white font-semibold">宋朝</p>
+                        <p class="text-white/60 text-sm">960</p>
+                    </a>
+                    <a href="./timeline.html#qing" class="bg-white/10 backdrop-blur rounded-lg p-4 text-center hover:bg-white/20 transition-all">
+                        <div class="w-4 h-4 bg-qing rounded-full mx-auto mb-2"></div>
+                        <p class="text-white font-semibold">清朝</p>
+                        <p class="text-white/60 text-sm">1636</p>
+                    </a>
+                </div>
+            </div>
+            <div class="text-center mt-12">
+                <a href="./timeline.html" class="inline-flex items-center px-6 py-3 border-2 border-imperial-gold text-imperial-gold rounded-lg hover:bg-imperial-gold hover:text-ink-black transition-all">
+                    <span>查看完整时间轴</span><i data-lucide="arrow-right" class="w-5 h-5 ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Dynasties -->
+    <section class="py-20 px-4" style="background: #FAF6ED;">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-ink-black mb-4 font-serif">精选朝代</h2>
+                <p class="text-warm-gray text-lg">探索中国历史上最辉煌的四个朝代</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <a href="./dynasties.html#tang" class="bg-white rounded-xl shadow-lg overflow-hidden hover:-translate-y-2 hover:shadow-xl transition-all group">
+                    <div class="h-2 bg-tang"></div>
+                    <div class="p-6">
+                        <div class="w-12 h-12 bg-tang/10 rounded-lg flex items-center justify-center mb-4">
+                            <i data-lucide="crown" class="w-6 h-6 text-tang"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-ink-black mb-2">唐朝</h3>
+                        <p class="text-sm text-warm-gray mb-3">618年 - 907年</p>
+                        <p class="text-warm-gray text-sm">中国历史上最强盛的朝代之一，开创了贞观之治和开元盛世的辉煌时代。</p>
+                        <span class="inline-flex items-center text-tang text-sm mt-4 group-hover:underline">了解更多<i data-lucide="chevron-right" class="w-4 h-4 ml-1"></i></span>
+                    </div>
+                </a>
+                <a href="./dynasties.html#song" class="bg-white rounded-xl shadow-lg overflow-hidden hover:-translate-y-2 hover:shadow-xl transition-all group">
+                    <div class="h-2 bg-song"></div>
+                    <div class="p-6">
+                        <div class="w-12 h-12 bg-song/10 rounded-lg flex items-center justify-center mb-4">
+                            <i data-lucide="book-open" class="w-6 h-6 text-song"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-ink-black mb-2">宋朝</h3>
+                        <p class="text-sm text-warm-gray mb-3">960年 - 1279年</p>
+                        <p class="text-warm-gray text-sm">中国文化艺术的黄金时代，科技、文学、绘画达到前所未有的高度。</p>
+                        <span class="inline-flex items-center text-song text-sm mt-4 group-hover:underline">了解更多<i data-lucide="chevron-right" class="w-4 h-4 ml-1"></i></span>
+                    </div>
+                </a>
+                <a href="./dynasties.html#ming" class="bg-white rounded-xl shadow-lg overflow-hidden hover:-translate-y-2 hover:shadow-xl transition-all group">
+                    <div class="h-2 bg-ming"></div>
+                    <div class="p-6">
+                        <div class="w-12 h-12 bg-ming/10 rounded-lg flex items-center justify-center mb-4">
+                            <i data-lucide="landmark" class="w-6 h-6 text-ming"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-ink-black mb-2">明朝</h3>
+                        <p class="text-sm text-warm-gray mb-3">1368年 - 1644年</p>
+                        <p class="text-warm-gray text-sm">修建了宏伟的紫禁城，郑和七下西洋，展现了大明王朝的国威。</p>
+                        <span class="inline-flex items-center text-ming text-sm mt-4 group-hover:underline">了解更多<i data-lucide="chevron-right" class="w-4 h-4 ml-1"></i></span>
+                    </div>
+                </a>
+                <a href="./dynasties.html#qing" class="bg-white rounded-xl shadow-lg overflow-hidden hover:-translate-y-2 hover:shadow-xl transition-all group">
+                    <div class="h-2 bg-qing"></div>
+                    <div class="p-6">
+                        <div class="w-12 h-12 bg-qing/10 rounded-lg flex items-center justify-center mb-4">
+                            <i data-lucide="shield" class="w-6 h-6 text-qing"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-ink-black mb-2">清朝</h3>
+                        <p class="text-sm text-warm-gray mb-3">1636年 - 1912年</p>
+                        <p class="text-warm-gray text-sm">中国最后一个封建王朝，康乾盛世达到鼎盛，疆域达到历史最大。</p>
+                        <span class="inline-flex items-center text-qing text-sm mt-4 group-hover:underline">了解更多<i data-lucide="chevron-right" class="w-4 h-4 ml-1"></i></span>
+                    </div>
+                </a>
+            </div>
+            <div class="text-center mt-12">
+                <a href="./dynasties.html" class="inline-flex items-center px-6 py-3 bg-vermilion text-white rounded-lg hover:bg-red-700 transition-all">
+                    <span>查看全部朝代</span><i data-lucide="arrow-right" class="w-5 h-5 ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics - 改为金色渐变 -->
+    <section class="py-20 px-4" style="background: linear-gradient(135deg, #D4AF37 0%, #C9A227 50%, #B8921F 100%);">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div>
+                    <div class="text-5xl font-bold text-ink-black mb-2 counter" data-target="5000">0</div>
+                    <p class="text-ink-black/80">+年历史</p>
+                </div>
+                <div>
+                    <div class="text-5xl font-bold text-ink-black mb-2 counter" data-target="24">0</div>
+                    <p class="text-ink-black/80">个朝代</p>
+                </div>
+                <div>
+                    <div class="text-5xl font-bold text-ink-black mb-2 counter" data-target="100">0</div>
+                    <p class="text-ink-black/80">+位帝王</p>
+                </div>
+                <div>
+                    <div class="text-5xl font-bold text-ink-black mb-2 counter" data-target="500">0</div>
+                    <p class="text-ink-black/80">+历史事件</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer CTA - 改为暖棕色背景 -->
+    <section class="py-20 px-4" style="background: linear-gradient(135deg, #5C5446 0%, #7A6B5A 100%);">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-4xl font-bold text-imperial-gold mb-6 font-serif">开始您的历史之旅</h2>
+            <p class="text-white/80 text-lg mb-8">探索中国五千年文明的辉煌历程，从夏朝到清朝，每一个朝代都有独特的故事等待您去发现。</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="./timeline.html" class="px-8 py-3 bg-imperial-gold text-ink-black font-semibold rounded-lg hover:bg-yellow-500 transition-all">浏览时间轴</a>
+                <a href="./map.html" class="px-8 py-3 border-2 border-imperial-gold text-imperial-gold font-semibold rounded-lg hover:bg-imperial-gold hover:text-ink-black transition-all">查看地图</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer - 改为深棕色背景 -->
+    <footer class="py-12 px-4" style="background: #3D3830;">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="text-xl font-bold text-imperial-gold mb-4 font-serif">历史编年志</h3>
+                    <p class="text-white/60 text-sm">探索中国五千年文明史，从夏朝到清朝，一览历代兴衰更迭。</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">探索</h4>
+                    <ul class="space-y-2">
+                        <li><a href="./index.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">首页</a></li>
+                        <li><a href="./timeline.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">时间轴</a></li>
+                        <li><a href="./map.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">历史地图</a></li>
+                        <li><a href="./dynasties.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">朝代大全</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">关于</h4>
+                    <ul class="space-y-2">
+                        <li><a href="./about.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">关于我们</a></li>
+                        <li><a href="./about.html#contact" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">联系我们</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">联系我们</h4>
+                    <p class="text-white/60 text-sm">yuanluzhan@gmail.com</p>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 text-center">
+                <p class="text-white/40 text-sm">&copy; 2024 中国古代历史编年志. 保留所有权利.</p>
+                <p class="text-white/40 text-sm mt-2">传承中华文明，弘扬历史文化</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./shared/scripts.js"></script>
+    <script>
+        // Counter animation
+        const counters = document.querySelectorAll('.counter');
+        const animateCounter = (counter) => {
+            const target = parseInt(counter.getAttribute('data-target'));
+            const duration = 2000;
+            const step = target / (duration / 16);
+            let current = 0;
+            const updateCounter = () => {
+                current += step;
+                if (current < target) {
+                    counter.textContent = Math.floor(current);
+                    requestAnimationFrame(updateCounter);
+                } else {
+                    counter.textContent = target;
+                }
+            };
+            updateCounter();
+        };
+
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounter(entry.target);
+                    counterObserver.unobserve(entry.target);
+                }
+            });
+        });
+
+        counters.forEach(counter => counterObserver.observe(counter));
+
+        // Mobile menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenuPanel = document.getElementById('mobile-menu-panel');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenuPanel.classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>

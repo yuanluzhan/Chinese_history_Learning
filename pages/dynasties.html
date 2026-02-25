@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>朝代大全 - 中国古代历史编年志</title>
+  <meta name="description" content="一览中华二十四朝，探索中国五千年历史朝代更迭">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="../shared/styles.css">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'imperial-yellow': '#C9A227',
+            'vermilion': '#C9372C',
+            'ink-black': '#1A1A1A',
+            'jade-green': '#2D6E46',
+            'porcelain-blue': '#1E4A6E',
+            'gold-accent': '#D4AF37',
+            'rice-paper': '#F7F3E9',
+            'warm-gray': '#8B8680',
+            'light-gray': '#E8E4DC',
+            'charcoal': '#3D3D3D',
+            'deep-black': '#0F0F0F',
+            // Dynasty colors
+            'xia': '#8B7355',
+            'shang': '#A0522D',
+            'zhou': '#2D6E46',
+            'qin': '#2C2C2C',
+            'han': '#C9372C',
+            'three-kingdoms': '#4A4A4A',
+            'jin': '#5C5C5C',
+            'nanbeichao': '#D4A574',
+            'sui': '#B8860B',
+            'tang': '#8B0000',
+            'song': '#7D9B76',
+            'yuan': '#2F4F4F',
+            'ming': '#DAA520',
+            'qing': '#1A3A5C',
+          },
+          fontFamily: {
+            'heading': ['Noto Serif SC', 'Source Han Serif SC', 'serif'],
+            'body': ['Noto Sans SC', 'Source Han Sans SC', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    /* Dynasty Card Styles */
+    .dynasty-card {
+      background-color: #FFFFFF;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+      border-top: 4px solid;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    
+    .dynasty-card.animated {
+      opacity: 1;
+      transform: translateY(0);
+      animation: fadeInUp 600ms cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+    }
+    
+    .dynasty-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 0 20px rgba(201, 162, 39, 0.2);
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Filter Button Styles */
+    .filter-btn {
+      padding: 8px 20px;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid transparent;
+    }
+    
+    .filter-btn.active {
+      background-color: #C9A227;
+      color: #1A1A1A;
+    }
+    
+    .filter-btn:not(.active) {
+      background-color: transparent;
+      border-color: #8B8680;
+      color: #8B8680;
+    }
+    
+    .filter-btn:not(.active):hover {
+      border-color: #C9A227;
+      color: #C9A227;
+    }
+    
+    /* Search Input Styles */
+    .search-input {
+      background-color: #FFFFFF;
+      border: 1px solid #E8E4DC;
+      border-radius: 8px;
+      padding: 12px 16px 12px 48px;
+      font-size: 1rem;
+      transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
+    }
+    
+    .search-input:focus {
+      outline: none;
+      border-color: #C9A227;
+      box-shadow: 0 4px 20px rgba(201, 162, 39, 0.3);
+    }
+    
+    /* Select Styles */
+    .sort-select {
+      background-color: #FFFFFF;
+      border: 1px solid #E8E4DC;
+      border-radius: 8px;
+      padding: 12px 40px 12px 16px;
+      font-size: 0.875rem;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238B8680' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .sort-select:focus {
+      outline: none;
+      border-color: #C9A227;
+      box-shadow: 0 4px 20px rgba(201, 162, 39, 0.3);
+    }
+    
+    /* Pagination Styles */
+    .pagination-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .pagination-btn:not(.active):not(:disabled) {
+      background-color: transparent;
+      color: #8B8680;
+    }
+    
+    .pagination-btn:not(.active):not(:disabled):hover {
+      background-color: #E8E4DC;
+      color: #1A1A1A;
+    }
+    
+    .pagination-btn.active {
+      background-color: #C9A227;
+      color: #1A1A1A;
+    }
+    
+    .pagination-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    /* Dynasty Tag Styles */
+    .dynasty-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    
+    /* Primary Button */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: #C9A227;
+      color: #1A1A1A;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .btn-primary:hover {
+      background-color: #B8921F;
+      box-shadow: 0 4px 20px rgba(201, 162, 39, 0.3);
+      transform: translateY(-2px);
+    }
+    
+    /* Stagger Animation Delays */
+    .stagger-1 { animation-delay: 50ms; }
+    .stagger-2 { animation-delay: 100ms; }
+    .stagger-3 { animation-delay: 150ms; }
+    .stagger-4 { animation-delay: 200ms; }
+    .stagger-5 { animation-delay: 250ms; }
+    .stagger-6 { animation-delay: 300ms; }
+    .stagger-7 { animation-delay: 350ms; }
+    .stagger-8 { animation-delay: 400ms; }
+    .stagger-9 { animation-delay: 450ms; }
+    .stagger-10 { animation-delay: 500ms; }
+    .stagger-11 { animation-delay: 550ms; }
+    .stagger-12 { animation-delay: 600ms; }
+    .stagger-13 { animation-delay: 650ms; }
+    .stagger-14 { animation-delay: 700ms; }
+    .stagger-15 { animation-delay: 750ms; }
+    .stagger-16 { animation-delay: 800ms; }
+    .stagger-17 { animation-delay: 850ms; }
+    .stagger-18 { animation-delay: 900ms; }
+    .stagger-19 { animation-delay: 950ms; }
+    
+    /* Card hidden state for filtering */
+    .dynasty-card.hidden-card {
+      display: none;
+    }
+  </style>
+</head>
+<body class="font-body bg-rice-paper text-ink-black">
+  
+  <!-- Navigation -->
+  <nav id="main-nav" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <a href="index.html" class="flex items-center gap-2">
+          <i data-lucide="scroll-text" class="w-6 h-6 text-imperial-yellow"></i>
+          <span class="font-heading text-lg font-semibold text-white">历史编年志</span>
+        </a>
+        
+        <!-- Desktop Navigation -->
+        <div class="hidden md:flex items-center gap-8">
+          <a href="index.html" class="nav-link text-white/90 hover:text-imperial-yellow transition-colors flex items-center gap-2">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            <span>首页</span>
+          </a>
+          <a href="timeline.html" class="nav-link text-white/90 hover:text-imperial-yellow transition-colors flex items-center gap-2">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+            <span>时间轴</span>
+          </a>
+          <a href="map.html" class="nav-link text-white/90 hover:text-imperial-yellow transition-colors flex items-center gap-2">
+            <i data-lucide="map" class="w-4 h-4"></i>
+            <span>历史地图</span>
+          </a>
+          <a href="dynasties.html" class="nav-link text-imperial-yellow flex items-center gap-2">
+            <i data-lucide="crown" class="w-4 h-4"></i>
+            <span>朝代大全</span>
+          </a>
+          <a href="about.html" class="nav-link text-white/90 hover:text-imperial-yellow transition-colors flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4"></i>
+            <span>关于我们</span>
+          </a>
+        </div>
+        
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="md:hidden text-white p-2">
+          <i data-lucide="menu" class="w-6 h-6" id="menu-icon"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+  
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="hidden fixed inset-0 z-50">
+    <div id="mobile-menu-backdrop" class="absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300"></div>
+    <div id="mobile-menu-panel" class="absolute right-0 top-0 bottom-0 w-72 bg-ink-black transform translate-x-full transition-transform duration-300">
+      <div class="p-4">
+        <button id="mobile-menu-close" class="absolute top-4 right-4 text-white p-2">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <div class="mt-12 space-y-4">
+          <a href="index.html" class="mobile-nav-link block py-3 px-4 text-white/90 hover:text-imperial-yellow hover:bg-white/5 rounded-lg transition-colors flex items-center gap-3">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span>首页</span>
+          </a>
+          <a href="timeline.html" class="mobile-nav-link block py-3 px-4 text-white/90 hover:text-imperial-yellow hover:bg-white/5 rounded-lg transition-colors flex items-center gap-3">
+            <i data-lucide="clock" class="w-5 h-5"></i>
+            <span>时间轴</span>
+          </a>
+          <a href="map.html" class="mobile-nav-link block py-3 px-4 text-white/90 hover:text-imperial-yellow hover:bg-white/5 rounded-lg transition-colors flex items-center gap-3">
+            <i data-lucide="map" class="w-5 h-5"></i>
+            <span>历史地图</span>
+          </a>
+          <a href="dynasties.html" class="mobile-nav-link block py-3 px-4 text-imperial-yellow bg-white/5 rounded-lg flex items-center gap-3">
+            <i data-lucide="crown" class="w-5 h-5"></i>
+            <span>朝代大全</span>
+          </a>
+          <a href="about.html" class="mobile-nav-link block py-3 px-4 text-white/90 hover:text-imperial-yellow hover:bg-white/5 rounded-lg transition-colors flex items-center gap-3">
+            <i data-lucide="info" class="w-5 h-5"></i>
+            <span>关于我们</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Section 1: Page Header -->
+  <section class="bg-ink-black pt-24 pb-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Title -->
+      <div class="text-center mb-10">
+        <h1 class="font-heading text-4xl md:text-5xl font-bold text-imperial-yellow mb-4">朝代大全</h1>
+        <p class="text-white/70 text-lg">一览中华二十四朝</p>
+      </div>
+      
+      <!-- Search & Filter Bar -->
+      <div class="bg-charcoal/50 rounded-2xl p-6 backdrop-blur-sm">
+        <div class="flex flex-col lg:flex-row gap-4 items-center">
+          <!-- Search Input -->
+          <div class="relative flex-1 w-full">
+            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-warm-gray"></i>
+            <input 
+              type="text" 
+              id="search-input" 
+              class="search-input" 
+              placeholder="搜索朝代名称..."
+            >
+          </div>
+          
+          <!-- Sort Dropdown -->
+          <div class="w-full lg:w-auto">
+            <select id="sort-select" class="sort-select w-full lg:w-40">
+              <option value="time">按时间排序</option>
+              <option value="name">按名称排序</option>
+            </select>
+          </div>
+          
+          <!-- Filter Buttons -->
+          <div class="flex flex-wrap gap-2 justify-center">
+            <button class="filter-btn active" data-filter="all">全部</button>
+            <button class="filter-btn" data-filter="unified">统一王朝</button>
+            <button class="filter-btn" data-filter="divided">分裂时期</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Section 2: Dynasty Grid -->
+  <section class="py-16 bg-rice-paper">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Results Count -->
+      <div class="mb-8 flex items-center justify-between">
+        <p class="text-warm-gray">
+          共 <span id="results-count" class="font-semibold text-ink-black">19</span> 个朝代
+        </p>
+      </div>
+      
+      <!-- Grid -->
+      <div id="dynasty-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+        
+        <!-- 夏朝 -->
+        <div class="dynasty-card stagger-1" data-name="夏朝" data-category="unified" style="border-color: #8B7355;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">夏朝</h3>
+            <span class="dynasty-tag" style="background-color: rgba(139, 115, 85, 0.1); color: #8B7355;">约前2070-前1600</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：安邑</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">大禹治水</span>
+                <span class="text-sm text-ink-black">启建夏朝</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">大禹</span>
+                <span class="text-sm text-ink-black">启</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#xia" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 商朝 -->
+        <div class="dynasty-card stagger-2" data-name="商朝" data-category="unified" style="border-color: #A0522D;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">商朝</h3>
+            <span class="dynasty-tag" style="background-color: rgba(160, 82, 45, 0.1); color: #A0522D;">约前1600-前1046</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：殷</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">盘庚迁殷</span>
+                <span class="text-sm text-ink-black">甲骨文诞生</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">商汤</span>
+                <span class="text-sm text-ink-black">武丁</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#shang" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 西周 -->
+        <div class="dynasty-card stagger-3" data-name="西周" data-category="unified" style="border-color: #2D6E46;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">西周</h3>
+            <span class="dynasty-tag" style="background-color: rgba(45, 110, 70, 0.1); color: #2D6E46;">前1046-前771</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：镐京</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">武王伐纣</span>
+                <span class="text-sm text-ink-black">周公制礼</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">周武王</span>
+                <span class="text-sm text-ink-black">周公</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#western-zhou" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 东周 -->
+        <div class="dynasty-card stagger-4" data-name="东周" data-category="divided" style="border-color: #2D6E46;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">东周</h3>
+            <span class="dynasty-tag" style="background-color: rgba(45, 110, 70, 0.1); color: #2D6E46;">前770-前256</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：洛邑</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">春秋争霸</span>
+                <span class="text-sm text-ink-black">战国七雄</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">孔子</span>
+                <span class="text-sm text-ink-black">老子</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#eastern-zhou" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 秦朝 -->
+        <div class="dynasty-card stagger-5" data-name="秦朝" data-category="unified" style="border-color: #2C2C2C;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">秦朝</h3>
+            <span class="dynasty-tag" style="background-color: rgba(44, 44, 44, 0.1); color: #2C2C2C;">前221-前207</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：咸阳</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">统一六国</span>
+                <span class="text-sm text-ink-black">焚书坑儒</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">秦始皇</span>
+                <span class="text-sm text-ink-black">李斯</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#qin" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 西汉 -->
+        <div class="dynasty-card stagger-6" data-name="西汉" data-category="unified" style="border-color: #C9372C;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">西汉</h3>
+            <span class="dynasty-tag" style="background-color: rgba(201, 55, 44, 0.1); color: #C9372C;">前202-公元8</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：长安</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">文景之治</span>
+                <span class="text-sm text-ink-black">丝绸之路</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">刘邦</span>
+                <span class="text-sm text-ink-black">汉武帝</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#western-han" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 东汉 -->
+        <div class="dynasty-card stagger-7" data-name="东汉" data-category="unified" style="border-color: #C9372C;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">东汉</h3>
+            <span class="dynasty-tag" style="background-color: rgba(201, 55, 44, 0.1); color: #C9372C;">25-220</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：洛阳</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">光武中兴</span>
+                <span class="text-sm text-ink-black">蔡伦造纸</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">刘秀</span>
+                <span class="text-sm text-ink-black">张衡</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#eastern-han" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 三国 -->
+        <div class="dynasty-card stagger-8" data-name="三国" data-category="divided" style="border-color: #4A4A4A;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">三国</h3>
+            <span class="dynasty-tag" style="background-color: rgba(74, 74, 74, 0.1); color: #4A4A4A;">220-280</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：洛阳/成都/建业</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">赤壁之战</span>
+                <span class="text-sm text-ink-black">三国鼎立</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">曹操</span>
+                <span class="text-sm text-ink-black">诸葛亮</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#three-kingdoms" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 西晋 -->
+        <div class="dynasty-card stagger-9" data-name="西晋" data-category="unified" style="border-color: #5C5C5C;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">西晋</h3>
+            <span class="dynasty-tag" style="background-color: rgba(92, 92, 92, 0.1); color: #5C5C5C;">265-316</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：洛阳</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">三分归晋</span>
+                <span class="text-sm text-ink-black">八王之乱</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">司马炎</span>
+                <span class="text-sm text-ink-black">王羲之</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#western-jin" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 东晋 -->
+        <div class="dynasty-card stagger-10" data-name="东晋" data-category="divided" style="border-color: #5C5C5C;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">东晋</h3>
+            <span class="dynasty-tag" style="background-color: rgba(92, 92, 92, 0.1); color: #5C5C5C;">317-420</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：建康</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">淝水之战</span>
+                <span class="text-sm text-ink-black">衣冠南渡</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">谢安</span>
+                <span class="text-sm text-ink-black">陶渊明</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#eastern-jin" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 南北朝 -->
+        <div class="dynasty-card stagger-11" data-name="南北朝" data-category="divided" style="border-color: #D4A574;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">南北朝</h3>
+            <span class="dynasty-tag" style="background-color: rgba(212, 165, 116, 0.1); color: #D4A574;">420-589</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：建康/洛阳</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">北魏孝文帝改革</span>
+                <span class="text-sm text-ink-black">佛教兴盛</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">孝文帝</span>
+                <span class="text-sm text-ink-black">梁武帝</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#nanbeichao" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 隋朝 -->
+        <div class="dynasty-card stagger-12" data-name="隋朝" data-category="unified" style="border-color: #B8860B;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">隋朝</h3>
+            <span class="dynasty-tag" style="background-color: rgba(184, 134, 11, 0.1); color: #B8860B;">581-618</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：大兴</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">统一南北</span>
+                <span class="text-sm text-ink-black">开凿大运河</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">隋文帝</span>
+                <span class="text-sm text-ink-black">隋炀帝</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#sui" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 唐朝 -->
+        <div class="dynasty-card stagger-13" data-name="唐朝" data-category="unified" style="border-color: #8B0000;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">唐朝</h3>
+            <span class="dynasty-tag" style="background-color: rgba(139, 0, 0, 0.1); color: #8B0000;">618-907</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：长安</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">贞观之治</span>
+                <span class="text-sm text-ink-black">开元盛世</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">唐太宗</span>
+                <span class="text-sm text-ink-black">李白</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#tang" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 五代十国 -->
+        <div class="dynasty-card stagger-14" data-name="五代十国" data-category="divided" style="border-color: #4A4A4A;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">五代十国</h3>
+            <span class="dynasty-tag" style="background-color: rgba(74, 74, 74, 0.1); color: #4A4A4A;">907-979</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：开封</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">政权更迭</span>
+                <span class="text-sm text-ink-black">战乱频繁</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">朱温</span>
+                <span class="text-sm text-ink-black">李存勖</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#five-dynasties" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 北宋 -->
+        <div class="dynasty-card stagger-15" data-name="北宋" data-category="unified" style="border-color: #7D9B76;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">北宋</h3>
+            <span class="dynasty-tag" style="background-color: rgba(125, 155, 118, 0.1); color: #7D9B76;">960-1127</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：开封</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">陈桥兵变</span>
+                <span class="text-sm text-ink-black">王安石变法</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">赵匡胤</span>
+                <span class="text-sm text-ink-black">苏轼</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#northern-song" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 南宋 -->
+        <div class="dynasty-card stagger-16" data-name="南宋" data-category="divided" style="border-color: #7D9B76;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">南宋</h3>
+            <span class="dynasty-tag" style="background-color: rgba(125, 155, 118, 0.1); color: #7D9B76;">1127-1279</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：临安</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">靖康之变</span>
+                <span class="text-sm text-ink-black">岳飞抗金</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">岳飞</span>
+                <span class="text-sm text-ink-black">朱熹</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#southern-song" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 元朝 -->
+        <div class="dynasty-card stagger-17" data-name="元朝" data-category="unified" style="border-color: #2F4F4F;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">元朝</h3>
+            <span class="dynasty-tag" style="background-color: rgba(47, 79, 79, 0.1); color: #2F4F4F;">1271-1368</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：大都</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">蒙古统一</span>
+                <span class="text-sm text-ink-black">行省制度</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">忽必烈</span>
+                <span class="text-sm text-ink-black">马可·波罗</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#yuan" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 明朝 -->
+        <div class="dynasty-card stagger-18" data-name="明朝" data-category="unified" style="border-color: #DAA520;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">明朝</h3>
+            <span class="dynasty-tag" style="background-color: rgba(218, 165, 32, 0.1); color: #DAA520;">1368-1644</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：北京</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">郑和下西洋</span>
+                <span class="text-sm text-ink-black">永乐大典</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">朱元璋</span>
+                <span class="text-sm text-ink-black">郑和</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#ming" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+        <!-- 清朝 -->
+        <div class="dynasty-card stagger-19" data-name="清朝" data-category="unified" style="border-color: #1A3A5C;">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="font-heading text-2xl font-bold text-ink-black">清朝</h3>
+            <span class="dynasty-tag" style="background-color: rgba(26, 58, 92, 0.1); color: #1A3A5C;">1636-1912</span>
+          </div>
+          <div class="flex items-center gap-2 text-warm-gray mb-4">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span class="text-sm">都城：北京</span>
+          </div>
+          <div class="space-y-3 mb-6">
+            <div>
+              <p class="text-xs text-warm-gray mb-1">重要事件</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">康乾盛世</span>
+                <span class="text-sm text-ink-black">鸦片战争</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-gray mb-1">代表人物</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="text-sm text-ink-black">康熙</span>
+                <span class="text-sm text-ink-black">乾隆</span>
+              </div>
+            </div>
+          </div>
+          <a href="timeline.html#qing" class="btn-primary w-full">
+            <span>查看详情</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+  
+  <!-- Section 3: Pagination -->
+  <section class="py-8 bg-rice-paper border-t border-light-gray">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <!-- Pagination Controls -->
+        <div class="flex items-center gap-2">
+          <button id="prev-btn" class="pagination-btn" disabled>
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>上一页</span>
+          </button>
+          <div id="page-numbers" class="flex items-center gap-1">
+            <button class="pagination-btn active" data-page="1">1</button>
+            <button class="pagination-btn" data-page="2">2</button>
+          </div>
+          <button id="next-btn" class="pagination-btn">
+            <span>下一页</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+        
+        <!-- Items Per Page -->
+        <div class="flex items-center gap-3">
+          <span class="text-sm text-warm-gray">每页显示</span>
+          <select id="items-per-page" class="sort-select w-20">
+            <option value="12">12</option>
+            <option value="24" selected>24</option>
+            <option value="48">48</option>
+          </select>
+          <span class="text-sm text-warm-gray">个</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Footer -->
+  <footer class="bg-deep-black py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+        <!-- Brand -->
+        <div>
+          <a href="index.html" class="flex items-center gap-2 mb-4">
+            <i data-lucide="scroll-text" class="w-6 h-6 text-imperial-yellow"></i>
+            <span class="font-heading text-lg font-semibold text-white">历史编年志</span>
+          </a>
+          <p class="text-white/60 text-sm leading-relaxed">
+            探索中国五千年历史，从夏朝到清朝，一览二十四朝兴衰更替。
+          </p>
+        </div>
+        
+        <!-- Quick Links -->
+        <div>
+          <h4 class="font-heading text-white font-semibold mb-4">探索</h4>
+          <ul class="space-y-2">
+            <li><a href="index.html" class="text-white/60 hover:text-imperial-yellow transition-colors text-sm">首页</a></li>
+            <li><a href="timeline.html" class="text-white/60 hover:text-imperial-yellow transition-colors text-sm">时间轴</a></li>
+            <li><a href="map.html" class="text-white/60 hover:text-imperial-yellow transition-colors text-sm">历史地图</a></li>
+            <li><a href="dynasties.html" class="text-white/60 hover:text-imperial-yellow transition-colors text-sm">朝代大全</a></li>
+          </ul>
+        </div>
+        
+        <!-- About -->
+        <div>
+          <h4 class="font-heading text-white font-semibold mb-4">关于</h4>
+          <ul class="space-y-2">
+            <li><a href="about.html" class="text-white/60 hover:text-imperial-yellow transition-colors text-sm">关于我们</a></li>
+            <li><a href="about.html#contact" class="text-white/60 hover:text-imperial-yellow transition-colors text-sm">联系我们</a></li>
+            <li><a href="about.html#privacy" class="text-white/60 hover:text-imperial-yellow transition-colors text-sm">隐私政策</a></li>
+          </ul>
+        </div>
+        
+        <!-- Social -->
+        <div>
+          <h4 class="font-heading text-white font-semibold mb-4">关注我们</h4>
+          <div class="flex items-center gap-4">
+            <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/60 hover:bg-imperial-yellow hover:text-ink-black transition-all">
+              <i data-lucide="message-circle" class="w-5 h-5"></i>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/60 hover:bg-imperial-yellow hover:text-ink-black transition-all">
+              <i data-lucide="video" class="w-5 h-5"></i>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/60 hover:bg-imperial-yellow hover:text-ink-black transition-all">
+              <i data-lucide="mail" class="w-5 h-5"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Copyright -->
+      <div class="border-t border-white/10 pt-8 text-center">
+        <p class="text-white/40 text-sm">
+          &copy; <span id="copyright-year">2024</span> 中国古代历史编年志. 保留所有权利.
+        </p>
+      </div>
+    </div>
+  </footer>
+  
+  <!-- Shared Scripts -->
+  <script src="../shared/scripts.js"></script>
+  
+  <!-- Page Scripts -->
+  <script>
+    (function() {
+      'use strict';
+      
+      // DOM Elements
+      const searchInput = document.getElementById('search-input');
+      const sortSelect = document.getElementById('sort-select');
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const dynastyGrid = document.getElementById('dynasty-grid');
+      const dynastyCards = document.querySelectorAll('.dynasty-card');
+      const resultsCount = document.getElementById('results-count');
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const pageNumbers = document.getElementById('page-numbers');
+      const itemsPerPageSelect = document.getElementById('items-per-page');
+      
+      // State
+      let currentFilter = 'all';
+      let currentSort = 'time';
+      let currentSearch = '';
+      let currentPage = 1;
+      let itemsPerPage = 24;
+      let filteredCards = Array.from(dynastyCards);
+      
+      // Initialize
+      function init() {
+        updateResults();
+        setupEventListeners();
+        animateCardsOnScroll();
+      }
+      
+      // Setup Event Listeners
+      function setupEventListeners() {
+        // Search
+        searchInput.addEventListener('input', debounce(function(e) {
+          currentSearch = e.target.value.toLowerCase().trim();
+          currentPage = 1;
+          updateResults();
+        }, 300));
+        
+        // Sort
+        sortSelect.addEventListener('change', function(e) {
+          currentSort = e.target.value;
+          updateResults();
+        });
+        
+        // Filter Buttons
+        filterBtns.forEach(btn => {
+          btn.addEventListener('click', function() {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentFilter = this.dataset.filter;
+            currentPage = 1;
+            updateResults();
+          });
+        });
+        
+        // Pagination
+        prevBtn.addEventListener('click', function() {
+          if (currentPage > 1) {
+            currentPage--;
+            updateResults();
+            scrollToGrid();
+          }
+        });
+        
+        nextBtn.addEventListener('click', function() {
+          const totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+          if (currentPage < totalPages) {
+            currentPage++;
+            updateResults();
+            scrollToGrid();
+          }
+        });
+        
+        // Page Numbers
+        pageNumbers.addEventListener('click', function(e) {
+          if (e.target.dataset.page) {
+            currentPage = parseInt(e.target.dataset.page);
+            updateResults();
+            scrollToGrid();
+          }
+        });
+        
+        // Items Per Page
+        itemsPerPageSelect.addEventListener('change', function(e) {
+          itemsPerPage = parseInt(e.target.value);
+          currentPage = 1;
+          updateResults();
+        });
+      }
+      
+      // Update Results
+      function updateResults() {
+        // Filter
+        filteredCards = Array.from(dynastyCards).filter(card => {
+          const name = card.dataset.name.toLowerCase();
+          const category = card.dataset.category;
+          
+          // Search filter
+          const matchesSearch = !currentSearch || name.includes(currentSearch);
+          
+          // Category filter
+          const matchesCategory = currentFilter === 'all' || category === currentFilter;
+          
+          return matchesSearch && matchesCategory;
+        });
+        
+        // Sort
+        if (currentSort === 'name') {
+          filteredCards.sort((a, b) => {
+            return a.dataset.name.localeCompare(b.dataset.name, 'zh-CN');
+          });
+        }
+        // Time sort is default (DOM order)
+        
+        // Update results count
+        resultsCount.textContent = filteredCards.length;
+        
+        // Hide all cards first
+        dynastyCards.forEach(card => {
+          card.classList.add('hidden-card');
+          card.classList.remove('animated');
+        });
+        
+        // Show filtered cards with pagination
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const paginatedCards = filteredCards.slice(startIndex, endIndex);
+        
+        paginatedCards.forEach((card, index) => {
+          card.classList.remove('hidden-card');
+          // Re-apply stagger animation
+          card.style.animationDelay = (index * 50) + 'ms';
+          setTimeout(() => {
+            card.classList.add('animated');
+          }, 100);
+        });
+        
+        // Update pagination
+        updatePagination();
+      }
+      
+      // Update Pagination UI
+      function updatePagination() {
+        const totalPages = Math.ceil(filteredCards.length / itemsPerPage) || 1;
+        
+        // Update prev/next buttons
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages;
+        
+        // Update page numbers
+        let pageHTML = '';
+        for (let i = 1; i <= totalPages; i++) {
+          pageHTML += `<button class="pagination-btn ${i === currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
+        }
+        pageNumbers.innerHTML = pageHTML;
+      }
+      
+      // Scroll to grid
+      function scrollToGrid() {
+        const offset = dynastyGrid.getBoundingClientRect().top + window.scrollY - 100;
+        window.scrollTo({
+          top: offset,
+          behavior: 'smooth'
+        });
+      }
+      
+      // Animate cards on scroll
+      function animateCardsOnScroll() {
+        const observerOptions = {
+          root: null,
+          rootMargin: '0px 0px -10% 0px',
+          threshold: 0.1
+        };
+        
+        const observer = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (entry.isIntersecting && !entry.target.classList.contains('hidden-card')) {
+              entry.target.classList.add('animated');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, observerOptions);
+        
+        dynastyCards.forEach(function(card) {
+          observer.observe(card);
+        });
+      }
+      
+      // Debounce utility
+      function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+          const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+          };
+          clearTimeout(timeout);
+          timeout = setTimeout(later, wait);
+        };
+      }
+      
+      // Run initialization
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+  
+</body>
+</html>

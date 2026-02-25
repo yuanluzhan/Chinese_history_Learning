@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史地图 - 中国古代历史编年志</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./shared/styles.css">
+    <style>
+        #map { height: calc(100vh - 200px); width: 100%; }
+        .capital-marker { border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+        .filter-sidebar { max-height: calc(100vh - 250px); overflow-y: auto; }
+        .filter-sidebar::-webkit-scrollbar { width: 6px; }
+        .filter-sidebar::-webkit-scrollbar-thumb { background: #C9A227; border-radius: 3px; }
+        .info-panel { transform: translateY(100%); transition: transform 0.3s ease; }
+        .info-panel.active { transform: translateY(0); }
+        @media (max-width: 768px) {
+            #map { height: calc(100vh - 150px); }
+            .filter-sidebar { max-height: 200px; }
+        }
+    </style>
+</head>
+<body class="bg-rice-paper text-ink-black font-sans">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 h-16 z-50 bg-[#5C5446]/95 backdrop-blur" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+            <a href="./index.html" class="text-2xl font-bold text-imperial-gold font-serif">历史编年志</a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="./index.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="home" class="w-4 h-4"></i><span>首页</span></a>
+                <a href="./timeline.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="clock" class="w-4 h-4"></i><span>时间轴</span></a>
+                <a href="./map.html" class="text-imperial-gold flex items-center space-x-1"><i data-lucide="map" class="w-4 h-4"></i><span>历史地图</span></a>
+                <a href="./dynasties.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="crown" class="w-4 h-4"></i><span>朝代大全</span></a>
+                <a href="./about.html" class="text-white hover:text-imperial-gold transition-colors flex items-center space-x-1"><i data-lucide="info" class="w-4 h-4"></i><span>关于我们</span></a>
+            </div>
+            <button class="md:hidden text-white" id="mobile-menu-btn"><i data-lucide="menu" class="w-6 h-6"></i></button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="fixed inset-0 bg-[#5C5446]/95 z-40 hidden" id="mobile-menu-panel">
+        <div class="flex flex-col items-center justify-center h-full space-y-8">
+            <a href="./index.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="home" class="w-6 h-6"></i><span>首页</span></a>
+            <a href="./timeline.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="clock" class="w-6 h-6"></i><span>时间轴</span></a>
+            <a href="./map.html" class="text-imperial-gold text-2xl flex items-center space-x-2"><i data-lucide="map" class="w-6 h-6"></i><span>历史地图</span></a>
+            <a href="./dynasties.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="crown" class="w-6 h-6"></i><span>朝代大全</span></a>
+            <a href="./about.html" class="text-white text-2xl flex items-center space-x-2"><i data-lucide="info" class="w-6 h-6"></i><span>关于我们</span></a>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <section class="pt-24 pb-4 px-4" style="background: linear-gradient(135deg, #5C5446 0%, #7A6B5A 100%);">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                <div>
+                    <h1 class="text-4xl font-bold text-imperial-gold mb-2 font-serif">历史地图</h1>
+                    <p class="text-white/80">探索各朝代都城变迁</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex flex-wrap gap-2">
+                    <span class="px-3 py-1 bg-xia/20 text-xia rounded-full text-xs">夏商</span>
+                    <span class="px-3 py-1 bg-zhou/20 text-zhou rounded-full text-xs">周朝</span>
+                    <span class="px-3 py-1 bg-qin/20 text-qin rounded-full text-xs">秦朝</span>
+                    <span class="px-3 py-1 bg-han/20 text-han rounded-full text-xs">汉朝</span>
+                    <span class="px-3 py-1 bg-sanguo/20 text-sanguo rounded-full text-xs">三国</span>
+                    <span class="px-3 py-1 bg-jin/20 text-jin rounded-full text-xs">晋朝</span>
+                    <span class="px-3 py-1 bg-sui/20 text-sui rounded-full text-xs">隋朝</span>
+                    <span class="px-3 py-1 bg-tang/20 text-tang rounded-full text-xs">唐朝</span>
+                    <span class="px-3 py-1 bg-song/20 text-song rounded-full text-xs">宋朝</span>
+                    <span class="px-3 py-1 bg-yuan/20 text-yuan rounded-full text-xs">元朝</span>
+                    <span class="px-3 py-1 bg-ming/20 text-ming rounded-full text-xs">明朝</span>
+                    <span class="px-3 py-1 bg-qing/20 text-qing rounded-full text-xs">清朝</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section class="relative">
+        <!-- Filter Sidebar -->
+        <div class="absolute left-4 top-4 z-20 bg-white rounded-xl shadow-xl p-4 w-64 filter-sidebar">
+            <h3 class="font-bold text-lg mb-4 flex items-center"><i data-lucide="filter" class="w-5 h-5 mr-2"></i>朝代筛选</h3>
+            <div class="flex gap-2 mb-4">
+                <button id="select-all" class="px-3 py-1 bg-imperial-gold text-ink-black rounded text-sm hover:opacity-90">全选</button>
+                <button id="deselect-all" class="px-3 py-1 bg-light-gray text-warm-gray rounded text-sm hover:bg-gray-200">取消全选</button>
+            </div>
+            <div class="space-y-2" id="dynasty-filters">
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="xia" checked>
+                    <span class="w-3 h-3 rounded-full bg-xia"></span>
+                    <span class="text-sm">夏朝</span>
+                    <span class="text-xs text-warm-gray ml-auto">安邑(夏县)</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="shang" checked>
+                    <span class="w-3 h-3 rounded-full bg-shang"></span>
+                    <span class="text-sm">商朝</span>
+                    <span class="text-xs text-warm-gray ml-auto">殷(安阳)</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="western-zhou" checked>
+                    <span class="w-3 h-3 rounded-full bg-zhou"></span>
+                    <span class="text-sm">西周</span>
+                    <span class="text-xs text-warm-gray ml-auto">镐京(西安)</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="eastern-zhou" checked>
+                    <span class="w-3 h-3 rounded-full bg-zhou"></span>
+                    <span class="text-sm">东周</span>
+                    <span class="text-xs text-warm-gray ml-auto">洛邑(洛阳)</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="qin" checked>
+                    <span class="w-3 h-3 rounded-full bg-qin"></span>
+                    <span class="text-sm">秦朝</span>
+                    <span class="text-xs text-warm-gray ml-auto">咸阳</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="western-han" checked>
+                    <span class="w-3 h-3 rounded-full bg-han"></span>
+                    <span class="text-sm">西汉</span>
+                    <span class="text-xs text-warm-gray ml-auto">长安(西安)</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="eastern-han" checked>
+                    <span class="w-3 h-3 rounded-full bg-han"></span>
+                    <span class="text-sm">东汉</span>
+                    <span class="text-xs text-warm-gray ml-auto">洛阳</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="wei" checked>
+                    <span class="w-3 h-3 rounded-full bg-wei"></span>
+                    <span class="text-sm">魏</span>
+                    <span class="text-xs text-warm-gray ml-auto">洛阳</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="shu" checked>
+                    <span class="w-3 h-3 rounded-full bg-shu"></span>
+                    <span class="text-sm">蜀</span>
+                    <span class="text-xs text-warm-gray ml-auto">成都</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="wu" checked>
+                    <span class="w-3 h-3 rounded-full bg-wu"></span>
+                    <span class="text-sm">吴</span>
+                    <span class="text-xs text-warm-gray ml-auto">建业(南京)</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="western-jin" checked>
+                    <span class="w-3 h-3 rounded-full bg-jin"></span>
+                    <span class="text-sm">西晋</span>
+                    <span class="text-xs text-warm-gray ml-auto">洛阳</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="eastern-jin" checked>
+                    <span class="w-3 h-3 rounded-full bg-jin"></span>
+                    <span class="text-sm">东晋</span>
+                    <span class="text-xs text-warm-gray ml-auto">建康(南京)</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="sui" checked>
+                    <span class="w-3 h-3 rounded-full bg-sui"></span>
+                    <span class="text-sm">隋朝</span>
+                    <span class="text-xs text-warm-gray ml-auto">大兴(西安)</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="tang" checked>
+                    <span class="w-3 h-3 rounded-full bg-tang"></span>
+                    <span class="text-sm">唐朝</span>
+                    <span class="text-xs text-warm-gray ml-auto">长安(西安)</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="northern-song" checked>
+                    <span class="w-3 h-3 rounded-full bg-song"></span>
+                    <span class="text-sm">北宋</span>
+                    <span class="text-xs text-warm-gray ml-auto">开封</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="southern-song" checked>
+                    <span class="w-3 h-3 rounded-full bg-song"></span>
+                    <span class="text-sm">南宋</span>
+                    <span class="text-xs text-warm-gray ml-auto">临安(杭州)</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="yuan" checked>
+                    <span class="w-3 h-3 rounded-full bg-yuan"></span>
+                    <span class="text-sm">元朝</span>
+                    <span class="text-xs text-warm-gray ml-auto">大都(北京)</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="ming" checked>
+                    <span class="w-3 h-3 rounded-full bg-ming"></span>
+                    <span class="text-sm">明朝</span>
+                    <span class="text-xs text-warm-gray ml-auto">北京</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer hover:bg-light-gray p-2 rounded">
+                    <input type="checkbox" class="dynasty-filter" value="qing" checked>
+                    <span class="w-3 h-3 rounded-full bg-qing"></span>
+                    <span class="text-sm">清朝</span>
+                    <span class="text-xs text-warm-gray ml-auto">北京</span>
+                </label>
+            </div>
+            <div class="mt-4 pt-4 border-t border-light-gray">
+                <p class="text-sm text-warm-gray">共 <span id="active-count" class="font-bold text-ink-black">19</span> 个都城</p>
+            </div>
+        </div>
+
+        <!-- Map Container -->
+        <div id="map"></div>
+
+        <!-- Reset View Button -->
+        <button id="reset-view" class="absolute bottom-8 right-8 z-20 bg-white p-3 rounded-lg shadow-lg hover:bg-gray-50">
+            <i data-lucide="compass" class="w-6 h-6 text-ink-black"></i>
+        </button>
+
+        <!-- Info Panel -->
+        <div id="info-panel" class="info-panel fixed bottom-0 left-0 right-0 bg-white shadow-2xl z-30 p-6 md:left-72 md:right-8 md:bottom-4 md:rounded-xl">
+            <div class="flex items-start justify-between">
+                <div id="info-content">
+                    <h3 class="text-xl font-bold mb-2" id="info-title">点击地图上的标记查看详情</h3>
+                    <p class="text-warm-gray" id="info-desc">选择左侧的朝代筛选，点击地图上的都城标记查看详细信息</p>
+                </div>
+                <button id="close-info" class="p-2 hover:bg-light-gray rounded-lg"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4" style="background: #3D3830;">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="text-xl font-bold text-imperial-gold mb-4 font-serif">历史编年志</h3>
+                    <p class="text-white/60 text-sm">探索中国五千年文明史，从夏朝到清朝，一览历代兴衰更迭。</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">探索</h4>
+                    <ul class="space-y-2">
+                        <li><a href="./index.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">首页</a></li>
+                        <li><a href="./timeline.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">时间轴</a></li>
+                        <li><a href="./map.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">历史地图</a></li>
+                        <li><a href="./dynasties.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">朝代大全</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">关于</h4>
+                    <ul class="space-y-2">
+                        <li><a href="./about.html" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">关于我们</a></li>
+                        <li><a href="./about.html#contact" class="text-white/60 hover:text-imperial-gold transition-colors text-sm">联系我们</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">联系我们</h4>
+                    <p class="text-white/60 text-sm">yuanluzhan@gmail.com</p>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 text-center">
+                <p class="text-white/40 text-sm">&copy; 2024 中国古代历史编年志. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./shared/scripts.js"></script>
+    <script>
+        // Initialize map
+        const map = L.map('map').setView([35.8617, 104.1954], 4);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Capital cities data
+        const capitals = [
+            { name: '夏朝', dynasty: 'xia', capital: '安邑(夏县)', lat: 35.14, lng: 111.22, period: '约前2070-前1600年', color: '#8B7355' },
+            { name: '商朝', dynasty: 'shang', capital: '殷(安阳)', lat: 36.10, lng: 114.39, period: '约前1600-前1046年', color: '#A0522D' },
+            { name: '西周', dynasty: 'western-zhou', capital: '镐京(西安)', lat: 34.34, lng: 108.94, period: '前1046-前771年', color: '#2D6E46' },
+            { name: '东周', dynasty: 'eastern-zhou', capital: '洛邑(洛阳)', lat: 34.62, lng: 112.45, period: '前770-前256年', color: '#2D6E46' },
+            { name: '秦朝', dynasty: 'qin', capital: '咸阳', lat: 34.33, lng: 108.71, period: '前221-前207年', color: '#2C2C2C' },
+            { name: '西汉', dynasty: 'western-han', capital: '长安(西安)', lat: 34.34, lng: 108.94, period: '前202-公元8年', color: '#C9372C' },
+            { name: '东汉', dynasty: 'eastern-han', capital: '洛阳', lat: 34.62, lng: 112.45, period: '25-220年', color: '#C9372C' },
+            { name: '魏', dynasty: 'wei', capital: '洛阳', lat: 34.62, lng: 112.45, period: '220-265年', color: '#4A4A4A' },
+            { name: '蜀', dynasty: 'shu', capital: '成都', lat: 30.67, lng: 104.07, period: '221-263年', color: '#4A4A4A' },
+            { name: '吴', dynasty: 'wu', capital: '建业(南京)', lat: 32.06, lng: 118.78, period: '229-280年', color: '#4A4A4A' },
+            { name: '西晋', dynasty: 'western-jin', capital: '洛阳', lat: 34.62, lng: 112.45, period: '265-316年', color: '#5C5C5C' },
+            { name: '东晋', dynasty: 'eastern-jin', capital: '建康(南京)', lat: 32.06, lng: 118.78, period: '317-420年', color: '#5C5C5C' },
+            { name: '隋朝', dynasty: 'sui', capital: '大兴(西安)', lat: 34.34, lng: 108.94, period: '581-618年', color: '#B8860B' },
+            { name: '唐朝', dynasty: 'tang', capital: '长安(西安)', lat: 34.34, lng: 108.94, period: '618-907年', color: '#8B0000' },
+            { name: '北宋', dynasty: 'northern-song', capital: '开封', lat: 34.80, lng: 114.31, period: '960-1127年', color: '#7D9B76' },
+            { name: '南宋', dynasty: 'southern-song', capital: '临安(杭州)', lat: 30.27, lng: 120.15, period: '1127-1279年', color: '#7D9B76' },
+            { name: '元朝', dynasty: 'yuan', capital: '大都(北京)', lat: 39.90, lng: 116.41, period: '1271-1368年', color: '#2F4F4F' },
+            { name: '明朝', dynasty: 'ming', capital: '北京', lat: 39.90, lng: 116.41, period: '1368-1644年', color: '#DAA520' },
+            { name: '清朝', dynasty: 'qing', capital: '北京', lat: 39.90, lng: 116.41, period: '1636-1912年', color: '#1A3A5C' }
+        ];
+
+        // Store markers
+        const markers = {};
+
+        // Add markers
+        capitals.forEach(capital => {
+            const marker = L.circleMarker([capital.lat, capital.lng], {
+                radius: 10,
+                fillColor: capital.color,
+                color: '#fff',
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.9
+            }).addTo(map);
+
+            marker.bindPopup(`
+                <div class="text-center">
+                    <h3 class="font-bold text-lg" style="color: ${capital.color}">${capital.name}</h3>
+                    <p class="text-sm text-gray-600">${capital.capital}</p>
+                    <p class="text-xs text-gray-500">${capital.period}</p>
+                </div>
+            `);
+
+            marker.on('click', () => {
+                showInfo(capital);
+            });
+
+            markers[capital.dynasty] = marker;
+        });
+
+        // Show info panel
+        function showInfo(capital) {
+            const panel = document.getElementById('info-panel');
+            const title = document.getElementById('info-title');
+            const desc = document.getElementById('info-desc');
+
+            title.textContent = `${capital.name} - ${capital.capital}`;
+            title.style.color = capital.color;
+            desc.innerHTML = `
+                <p class="mb-2"><strong>时期：</strong>${capital.period}</p>
+                <p class="mb-2"><strong>地理位置：</strong>北纬${capital.lat.toFixed(2)}°, 东经${capital.lng.toFixed(2)}°</p>
+                <div class="mt-4 flex gap-2">
+                    <a href="./timeline.html#${capital.dynasty}" class="px-4 py-2 bg-imperial-gold text-ink-black rounded text-sm hover:opacity-90">查看时间轴</a>
+                    <a href="./dynasties.html#${capital.dynasty}" class="px-4 py-2 bg-light-gray text-warm-gray rounded text-sm hover:bg-gray-200">查看详情</a>
+                </div>
+            `;
+
+            panel.classList.add('active');
+        }
+
+        // Close info panel
+        document.getElementById('close-info').addEventListener('click', () => {
+            document.getElementById('info-panel').classList.remove('active');
+        });
+
+        // Filter functionality
+        const filterCheckboxes = document.querySelectorAll('.dynasty-filter');
+        const activeCount = document.getElementById('active-count');
+
+        filterCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                const dynasty = checkbox.value;
+                if (markers[dynasty]) {
+                    if (checkbox.checked) {
+                        map.addLayer(markers[dynasty]);
+                    } else {
+                        map.removeLayer(markers[dynasty]);
+                    }
+                }
+                updateCount();
+            });
+        });
+
+        function updateCount() {
+            const checked = document.querySelectorAll('.dynasty-filter:checked').length;
+            activeCount.textContent = checked;
+        }
+
+        // Select all / Deselect all
+        document.getElementById('select-all').addEventListener('click', () => {
+            filterCheckboxes.forEach(cb => {
+                cb.checked = true;
+                const dynasty = cb.value;
+                if (markers[dynasty]) map.addLayer(markers[dynasty]);
+            });
+            updateCount();
+        });
+
+        document.getElementById('deselect-all').addEventListener('click', () => {
+            filterCheckboxes.forEach(cb => {
+                cb.checked = false;
+                const dynasty = cb.value;
+                if (markers[dynasty]) map.removeLayer(markers[dynasty]);
+            });
+            updateCount();
+        });
+
+        // Reset view
+        document.getElementById('reset-view').addEventListener('click', () => {
+            map.setView([35.8617, 104.1954], 4);
+        });
+
+        // Mobile menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenuPanel = document.getElementById('mobile-menu-panel');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenuPanel.classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>
